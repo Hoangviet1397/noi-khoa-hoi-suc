@@ -3,7 +3,11 @@
 Thang điểm, máy tính lâm sàng, liều thuốc ICU, kháng sinh và phác đồ cấp cứu cho bác sĩ nội khoa và hồi sức — nay có hồ sơ ca zero-data, 5 khóa an toàn chặn thật, tìm theo hội chứng, cây kiến thức toàn bộ và module chống độc Việt Nam.
 
 **Mở app:** https://hoangviet1397.github.io/noi-khoa-hoi-suc/ — thêm vào màn hình chính để mở nhanh như app (cần mạng).
-**Phiên bản hiện tại:** v2.8.0 (25/11/2026) — xem [CHANGELOG.md](CHANGELOG.md).
+**Phiên bản hiện tại:** v2.9.0 (01/12/2026) — xem [CHANGELOG.md](CHANGELOG.md).
+
+## Có gì mới ở v2.9.0
+
+- **Công cụ mới — ENIO, dự đoán rút ống thành công ở bệnh nhân thần kinh nặng (tổng 177 công cụ):** theo Cinotti et al., Intensive Care Med 2022 (1.512 bệnh nhân, 73 ICU, 18 nước; thất bại rút ống trong 5 ngày 19,4%). Bản rút gọn 7 yếu tố (tổng 0–100; 0–29 LR 0,11, 30–69 LR 0,97, 70–100 LR 1,52); AUC kiểm chứng 0,65 — thang chưa có validation độc lập, không quyết định rút ống chỉ dựa vào điểm.
 
 ## Có gì mới ở v2.8.0
 

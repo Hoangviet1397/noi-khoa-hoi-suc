@@ -433,7 +433,7 @@ ok(html.includes('#/px_acs'), "Sgarbossa: kết quả dương phải link tới 
 ["10.1056/NEJM199602223340801","10.1016/j.annemergmed.2012.07.119","10.1016/j.ahj.2015.09.005","10.1093/eurheartj/ehad191"].forEach(d => ok(html.includes(d), "Sgarbossa: thiếu DOI đã kiểm chứng " + d));
 const sgKw = (html.match(/\{id:"sgarbossa"[^}]*kw:"([^"]*)"/) || [])[1] || "";
 ok(/sgarbossa/.test(sgKw) && /lbbb/.test(sgKw) && /block nhanh trai/.test(sgKw), "Sgarbossa: từ khóa phải tìm được bằng 'Sgarbossa', 'LBBB', 'block nhánh trái', nhận: " + sgKw);
-ok(toolIds.size === 176, "Tổng công cụ đăng ký phải là 176 (163 cũ + 13 phác đồ ngộ độc mới), nhận: " + toolIds.size);
+ok(toolIds.size === 177, "Tổng công cụ đăng ký phải là 177 (176 cũ + ENIO), nhận: " + toolIds.size);
 ok((html.match(/cat:"phacdo"/g) || []).length === 60, "Số phác đồ phải là 60 (47 cũ + 13 phác đồ ngộ độc mới)");
 // Bảng điều khiển render được thật (chạy các helper chuỗi + gán P.sgarbossa trong vm)
 const ctxP = { P: {} };
@@ -552,6 +552,68 @@ r = runDp(40, 45);
 ok(r && r.id === "res-deltapco2", "Delta pCO2 (load): mở panel với mặc định → setRes phải ghi vào res-deltapco2 (không còn '—')");
 ok(r && /Bình thường/.test(r.big) && /5 mmHg/.test(r.big), "Delta pCO2 (load): mặc định → gap 5 mmHg, bình thường");
 console.log("Hồi quy v2.7.8 Delta pCO2: đăng ký + bảng điều khiển + 7 ca tính (a)–(g)");
+// v2.9.0: ENIO — dự đoán rút ống thành công ở bệnh nhân thần kinh nặng (Cinotti 2022), chỉ bản rút gọn 7 yếu tố
+// Tĩnh: đăng ký, bảng điều khiển, id ô kết quả khớp hàm tính (bài học v2.0.1), nguồn DOI
+ok(html.includes('{id:"enio",icon:"🫁",cat:"hoisuc"'), "ENIO: chưa đăng ký trong TOOLS (nhóm Hồi sức)");
+ok(html.includes('P.enio=head('), "ENIO: chưa có bảng điều khiển P.enio");
+ok(html.includes('resHTML("res-enio")') && html.includes('setRes("res-enio"'), "ENIO: id ô kết quả res-enio phải khớp id hàm tính ghi vào");
+ok(html.includes('enio:calcENIO'), "ENIO: chưa gắn vào bảng tự tính (M map) để tính khi đổi số liệu");
+ok(html.includes('10.1007/s00134-022-06825-8'), "ENIO: thiếu DOI Cinotti 2022 đã kiểm chứng");
+ok(html.includes('enio:[['), "ENIO: thiếu mục SOURCES enio");
+const enKw = (html.match(/\{id:"enio"[^}]*kw:"([^"]*)"/) || [])[1] || "";
+ok(/enio/.test(enKw) && /rut ong/.test(enKw) && /extubation/.test(enKw) && /phan xa non/.test(enKw), "ENIO: từ khóa phải tìm được bằng 'enio', 'rút ống', 'extubation', 'phản xạ nôn', nhận: " + enKw);
+// Bảng điều khiển render được thật (chạy các helper chuỗi + gán P.enio trong vm)
+const ctxEn = { P: {} };
+vm.createContext(ctxEn);
+vm.runInContext(grab("/* ============ Build detail panels ============ */", "var P={};"), ctxEn);
+vm.runInContext(grab("function segHTML(id,label,opts){", "function sumChecks"), ctxEn);
+vm.runInContext("var P={};", ctxEn);
+vm.runInContext(grab("P.enio=head(", "function calcENIO(){"), ctxEn);
+const enPanel = vm.runInContext("P.enio", ctxEn);
+ok(typeof enPanel === "string" && enPanel.includes('id="res-enio"'), "ENIO: bảng điều khiển render ra ô kết quả res-enio");
+ok(enPanel.includes('onclick="calcENIO()"'), "ENIO: bảng render đủ nút Tính");
+["en_tbi","en_temp","en_gag","en_swallow","en_cough","en_suction","en_motor"].forEach(id => ok(enPanel.includes('id="' + id + '"'), "ENIO rút gọn: thiếu ô " + id));
+// Động: chạy calcENIO thật trong vm với DOM giả (ô chọn + nút đoạn Có/Không + setRes ghi lại)
+const ctxE = { console };
+let enSegs = {}, enInputs = {}, enLast = null;
+ctxE.$ = (id) => (id in enInputs ? enInputs[id] : null);
+ctxE.document = { querySelector: (sel) => { const m = sel.match(/^#(\w+) button\.on$/); if (!m) return null; const v = enSegs[m[1]]; return v == null ? null : { dataset: { v } }; } };
+ctxE.setRes = (id, big, interp, lv) => { enLast = { id, big, interp, lv }; };
+vm.createContext(ctxE);
+vm.runInContext(grab("function num(id){", "/* ============ Tool registry"), ctxE);
+vm.runInContext(grab("function calcENIO(){", "P.news2=head("), ctxE);
+function runEn(segs, sels) {
+  enSegs = Object.assign({}, segs || {});
+  enInputs = {};
+  Object.keys(sels || {}).forEach(k => { enInputs[k] = { value: String(sels[k]) }; });
+  enLast = null;
+  vm.runInContext("calcENIO();", ctxE);
+  return enLast;
+}
+// Bản rút gọn (7 yếu tố, 0–100): (a) tối đa 100, (b) tối thiểu 0, (c) 55 trung gian, (d) 29 thấp, (e) 31 trung gian, (f) 69 trung gian, (g) 71 cao
+r = runEn({ en_tbi: "yes", en_gag: "yes", en_swallow: "yes", en_cough: "vig", en_suction: "le2", en_motor: "eq6" }, { en_temp: 15 });
+ok(r && r.id === "res-enio" && /ENIO rút gọn = 100 \/ 100/.test(r.big) && /1,52/.test(r.interp), "ENIO rút gọn (a): tối đa 8+15+19+8+27+19+4 = 100, LR 1,52");
+ok(r && r.lv === 0, "ENIO rút gọn (a): 100 điểm → mức 0");
+r = runEn({ en_tbi: "no", en_gag: "no", en_swallow: "no", en_cough: "weak", en_suction: "gt2", en_motor: "lt6" }, { en_temp: 0 });
+ok(r && /ENIO rút gọn = 0 \/ 100/.test(r.big) && /0,11/.test(r.interp), "ENIO rút gọn (b): tối thiểu 0, LR 0,11");
+ok(r && r.lv === 2, "ENIO rút gọn (b): 0 điểm → mức 2");
+r = runEn({ en_tbi: "yes", en_gag: "yes", en_swallow: "no", en_cough: "weak", en_suction: "le2", en_motor: "lt6" }, { en_temp: 9 });
+ok(r && /ENIO rút gọn = 55 \/ 100/.test(r.big) && /0,97/.test(r.interp), "ENIO rút gọn (c): 8+9+19+19 = 55, LR 0,97");
+ok(r && r.lv === 1, "ENIO rút gọn (c): 55 điểm → mức 1");
+r = runEn({ en_tbi: "yes", en_gag: "no", en_swallow: "yes", en_cough: "weak", en_suction: "gt2", en_motor: "lt6" }, { en_temp: 13 });
+ok(r && /ENIO rút gọn = 29 \/ 100/.test(r.big) && /0,11/.test(r.interp), "ENIO rút gọn (d): 8+13+8 = 29, vẫn LR 0,11 (ngưỡng thấp hết 29)");
+r = runEn({ en_tbi: "no", en_gag: "yes", en_swallow: "yes", en_cough: "weak", en_suction: "gt2", en_motor: "eq6" }, { en_temp: 0 });
+ok(r && /ENIO rút gọn = 31 \/ 100/.test(r.big) && /0,97/.test(r.interp), "ENIO rút gọn (e): 19+8+4 = 31, đã sang LR 0,97 (ngưỡng trung gian từ 30)");
+r = runEn({ en_tbi: "no", en_gag: "yes", en_swallow: "no", en_cough: "vig", en_suction: "le2", en_motor: "eq6" }, { en_temp: 0 });
+ok(r && /ENIO rút gọn = 69 \/ 100/.test(r.big) && /0,97/.test(r.interp), "ENIO rút gọn (f): 27+19+19+4 = 69, vẫn LR 0,97 (ngưỡng cao từ 70)");
+r = runEn({ en_tbi: "no", en_gag: "yes", en_swallow: "yes", en_cough: "vig", en_suction: "gt2", en_motor: "eq6" }, { en_temp: 13 });
+ok(r && /ENIO rút gọn = 71 \/ 100/.test(r.big) && /1,52/.test(r.interp), "ENIO rút gọn (g): 27+19+13+8+4 = 71, LR 1,52");
+// Hồi quy v2.0.1: ENIO phải tự tính lúc load trang với mặc định (rút gọn, thân nhiệt 37–37,9 → 9 điểm, còn lại 0)
+ok(/addEventListener\("load",function\(\)\{try\{[^}]*calcENIO\(\);/.test(html), "ENIO (load): hàm tính phải có trong danh sách tính lúc load trang");
+r = runEn({}, { en_temp: 9 });
+ok(r && r.id === "res-enio", "ENIO (load): mở panel với mặc định → setRes phải ghi vào res-enio (không còn '—')");
+ok(r && /ENIO rút gọn = 9 \/ 100/.test(r.big) && /0,11/.test(r.interp), "ENIO (load): mặc định → 9 điểm, LR 0,11");
+console.log("Hồi quy v2.9.0 ENIO: đăng ký + bảng điều khiển + 7 ca rút gọn (a)–(g) + load");
 // v2.7.6: Trang chủ — nhóm gấp lại thay vì trải 162 thẻ
 ok(html.includes('class="grp-list"') && html.includes("data-grp=") && html.includes("data-grpall="), "Trang chủ v2.7.6: có danh sách nhóm gấp lại + nút Xem đủ");
 ok(/items\.slice\(0,6\)\.map\(toolCard\)/.test(html), "Trang chủ v2.7.6: nhóm mở chỉ hiện 6 thẻ đầu");
@@ -559,7 +621,7 @@ ok(/store\("nkhs_opengrp"\)/.test(html), "Trang chủ v2.7.6: nhớ nhóm mở t
 ok(/"nkhs_seen_ver","nkhs_opengrp"\]\.forEach/.test(html), "Xóa dữ liệu đã lưu phải xóa cả nkhs_opengrp");
 console.log("Hồi quy v2.7.6 Trang chủ: nhóm gấp lại");
 // Phiên bản v2.7.9
-ok(html.includes('APP_VERSION="2.8.0"'), "APP_VERSION phải là 2.8.0");
+ok(html.includes('APP_VERSION="2.9.0"'), "APP_VERSION phải là 2.9.0");
 // v2.8.0: 13 phác đồ ngộ độc mới
 ["px_metformin","px_benzo","px_corrosive","px_theo","px_lithium","px_valproate","px_bee","px_inh","px_glyphosate","px_ironlead","px_hydrocarbon","px_su","px_rare"].forEach(id => {
   ok(toolIds.has(id), "v2.8.0: thiếu đăng ký TOOLS cho " + id);

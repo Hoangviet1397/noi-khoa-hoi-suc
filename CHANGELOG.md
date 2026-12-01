@@ -4,6 +4,10 @@ Số phiên bản và nội dung này cũng hiển thị trong app (chân trang 
 Khi phát hành bản mới: sửa `APP_VERSION`, `APP_DATE` và thêm mục vào `CHANGELOG` ở đầu phần script trong `index.html`
 rồi cập nhật file này. (Lưu ý: từ v2.5.0 app đã bỏ chế độ offline — không còn service worker.)
 
+## v2.9.0 — 01/12/2026 — Công cụ mới: ENIO — dự đoán rút ống thành công (thần kinh nặng)
+
+- **Công cụ mới — ENIO (tổng 177 công cụ):** dự đoán rút ống thành công ở bệnh nhân thần kinh nặng (GCS ≤ 12 lúc nhập viện, thở máy ≥ 24 giờ), theo Cinotti et al., Intensive Care Med 2022 (1.512 bệnh nhân, 73 ICU, 18 nước; thất bại rút ống trong 5 ngày 19,4%). Bản rút gọn 7 yếu tố (tổng 0–100; 0–29 LR 0,11, 30–69 LR 0,97, 70–100 LR 1,52); AUC kiểm chứng 0,65 — thang chưa có validation độc lập, không quyết định rút ống chỉ dựa vào điểm.
+
 ## v2.8.0 — 25/11/2026 — 13 phác đồ ngộ độc mới
 
 - **13 phác đồ ngộ độc mới (tổng 60 phác đồ, 176 công cụ):** metformin / toan lactic (lọc máu theo EXTRIP: lactate > 20, pH ≤ 7,0, sốc), benzodiazepine (flumazenil chỉ định hẹp theo BYT 3610, theo dõi tái an thần), chất ăn mòn acid / kiềm (đường thở sớm, nội soi 24 giờ), theophylline (than hoạt nhiều liều, lọc máu EXTRIP), lithium (định lượng lại mỗi 6–12 giờ, lọc máu EXTRIP, theo dõi tái phát), valproate (L-carnitine, lọc máu EXTRIP), ong đốt nhiều (tiêu cơ vân / suy thận), isoniazid (pyridoxine 1 g / 1 g INH), glyphosate / pyrethroid (không atropine), sắt + chì (deferoxamine / succimer), dầu hỏa / hydrocarbon (viêm phổi hít), sulfonylurea (octreotide, theo dõi 12–24 giờ), ngộ độc hiếm (botulism, barbiturat / carbamazepine, methemoglobin). Sổ tay thuốc thêm Pyridoxine (tổng 277 thuốc).
