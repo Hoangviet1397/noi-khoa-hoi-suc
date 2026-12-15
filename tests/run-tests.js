@@ -91,7 +91,7 @@ DRUGDB.forEach(d => {
 // 6a) Điều hướng: #/tin-tuc mở Bản tin như #/feed, hash lạ vẫn về trang chủ
 const ctx4 = { location: { hash: "" }, $: id => (id === "panel-feed" ? {} : null), showSettings: () => { ctx4.shown = "settings"; }, showHome: () => { ctx4.shown = "home"; }, showTool: id => { ctx4.shown = id; }, go: () => {} };
 vm.createContext(ctx4);
-vm.runInContext(grab("function route(){", "window.addEventListener('hashchange',route);"), ctx4);
+vm.runInContext(grab("var ROUTE_ALIAS=", "window.addEventListener('hashchange',route);"), ctx4);
 ctx4.location.hash = "#/tin-tuc"; vm.runInContext("route()", ctx4);
 ok(ctx4.shown === "feed", "#/tin-tuc phải mở Bản tin (feed), nhận: " + ctx4.shown);
 ctx4.location.hash = "#/feed"; vm.runInContext("route()", ctx4);
@@ -738,6 +738,17 @@ console.log("Hồi quy v2.7.0 wizard kháng sinh: đi hết 5 bước, sửa gi�
   r = run("calcTNK", { tk_ind: "stroke" }, { tk_kg: 200, tk_age: 80 });
   ok(r && /25 mg/.test(r.big) && !/NỬA/.test(r.interp), "TNK đột quỵ: không áp nửa liều theo tuổi, trần 25 mg");
   console.log("Hồi quy v2.10.0 VISAGE + ExPreS + Tenecteplase: đăng ký, nguồn, bảng điều khiển, ca tính, ranh giới bảng gốc, liên kết đột quỵ");
+}
+
+// v2.10.0 — Issue #1: đường tắt #/sepsis… phải mở đúng công cụ; đường dẫn lạ → đưa vào ô tìm (không im lặng về trang chủ)
+{
+  const m = html.match(/var ROUTE_ALIAS=(\{[^}]*\});/);
+  ok(!!m, "v2.10.0: thiếu ROUTE_ALIAS");
+  const AL = m ? JSON.parse(m[1]) : {};
+  Object.keys(AL).forEach(k => ok(AL[k] === "feed" || toolIds.has(AL[k]) || ["ck_sepsis","abx"].includes(AL[k]), "Đường tắt #/" + k + " trỏ tới công cụ không tồn tại: " + AL[k]));
+  ok(AL.sepsis === "px_sepsis" && AL["tin-tuc"] === "feed" && AL.tenecteplase === "tnk", "Đường tắt bắt buộc: #/sepsis, #/tin-tuc, #/tenecteplase");
+  ok(/Không có trang #\//.test(html) && html.includes('si.value=id.replace'), "Đường dẫn lạ phải điền vào ô tìm kèm thông báo");
+  console.log("Hồi quy v2.10.0 đường tắt: " + Object.keys(AL).length + " alias + đường dẫn lạ → tìm kiếm");
 }
 
 console.log(fail ? `\n❌ ${fail} lỗi, ${pass} đạt` : `\n✅ Tất cả ${pass} kiểm tra đều đạt`);

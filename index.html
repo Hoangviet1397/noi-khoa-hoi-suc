@@ -1671,7 +1671,11 @@ var navFromHome=false,homeScroll=0,curRes=null,stTick=false;
 function go(id){var h=id?"#/"+id:"#/";if(location.hash===h||(!id&&location.hash==="")){route();return;}location.hash=h;}
 function openTool(id){if($("homeView").style.display!=="none"){navFromHome=true;homeScroll=window.scrollY;}go(id);}
 function backHome(){if(navFromHome){navFromHome=false;history.back();}else go("");}
-function route(){var m=(location.hash||"").match(/^#\/([\w-]+)/);var id=m&&m[1];if(id==="settings"){showSettings();return;}if(id==="fav"){go("");return;}if(id==="tin-tuc")id="feed";if(id&&$("panel-"+id))showTool(id);else showHome();}
+/* Đường tắt dễ nhớ → id công cụ thật (Issue #1: #/sepsis trước đây về trang chủ) */
+var ROUTE_ALIAS={"tin-tuc":"feed","sepsis":"px_sepsis","sepsis-1h":"ck_sepsis","tenecteplase":"tnk","metalyse":"tnk","tieu-soi-huyet":"tnk","dot-quy":"px_stroke","stroke":"px_stroke","stemi":"px_acs","acs":"px_acs","ards":"px_ards","rut-ong":"enio","khang-sinh":"abx","truyen-thuoc":"vaso"};
+function route(){var m=(location.hash||"").match(/^#\/([\w-]+)/);var id=m&&m[1];if(id==="settings"){showSettings();return;}if(id==="fav"){go("");return;}if(id&&ROUTE_ALIAS[id]&&$("panel-"+ROUTE_ALIAS[id]))id=ROUTE_ALIAS[id];if(id&&$("panel-"+id)){showTool(id);return;}showHome();
+ /* Đường dẫn không tồn tại: không im lặng về trang chủ mà đưa từ khoá vào ô tìm để thấy công cụ gần nhất */
+ if(id){var si=$("searchInput");if(si){si.value=id.replace(/[-_]+/g," ");si.dispatchEvent(new Event("input"));}if(typeof toast==="function")toast("Không có trang #/"+id+" — đã tìm “"+id.replace(/[-_]+/g," ")+"”");}}
 window.addEventListener('hashchange',route);
 function setNav(n){document.querySelectorAll('.bottomnav button').forEach(function(x){x.classList.toggle('on',x.dataset.nav===n)});}
 function showHome(){

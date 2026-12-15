@@ -1,0 +1,59 @@
+// Kiểm thử giao diện bằng trình duyệt thật (tuỳ chọn, cần Playwright + Chromium):
+//   node tests/ui-smoke.js
+// Mở TỪNG công cụ trên màn hình điện thoại 375×667 (sáng và tối) và kiểm tra:
+//  1) không có lỗi JavaScript khi mở / tự tính;
+//  2) thanh điều hướng dưới KHÔNG che phần tử bấm được cuối cùng khi cuộn hết trang (Issue #1);
+//  3) không tràn ngang (cuộn ngang cả trang);
+//  4) nút bấm cao ≥ 32 px (dễ bấm khi trực);
+//  5) đường tắt #/sepsis, #/tenecteplase mở đúng công cụ; đường dẫn lạ được đưa vào ô tìm.
+// Không lưu dữ liệu nào ngoài localStorage của trình duyệt tạm.
+const path = require("path");
+let chromium;
+try { ({ chromium } = require("playwright")); } catch (e) { console.log("Bỏ qua: chưa cài Playwright (npm i -D playwright)."); process.exit(0); }
+const url = "file://" + path.join(__dirname, "..", "index.html");
+(async () => {
+  const b = await chromium.launch();
+  let fail = 0, pass = 0;
+  const ok = (c, m) => { if (c) pass++; else { fail++; console.log("  ✗ " + m); } };
+  for (const scheme of ["light", "dark"]) {
+    const ctx = await b.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, colorScheme: scheme });
+    await ctx.addInitScript(() => { localStorage.setItem("nkhs_hcp", "1"); localStorage.setItem("nkhs_spec", '"hoisuc"'); });
+    const p = await ctx.newPage(); const errs = [];
+    p.on("pageerror", e => errs.push(e.message));
+    await p.goto(url); await p.waitForTimeout(600);
+    const ids = await p.evaluate(() => TOOLS.map(t => t.id));
+    for (const id of ids) {
+      await p.evaluate(h => { location.hash = h; }, "#/" + id); await p.waitForTimeout(40);
+      await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(60);
+      const r = await p.evaluate(() => {
+        const nav = document.querySelector("nav.bottomnav");
+        const navTop = nav && getComputedStyle(nav).display !== "none" ? nav.getBoundingClientRect().top : innerHeight;
+        const panel = [...document.querySelectorAll(".panel")].find(x => x.offsetParent !== null);
+        if (!panel) return { none: true };
+        const els = [...panel.querySelectorAll("button,a,input,select")].filter(e => e.offsetParent !== null && e.getBoundingClientRect().height > 0);
+        const last = els[els.length - 1];
+        const small = els.filter(e => e.tagName === "BUTTON" && e.getBoundingClientRect().height < 32).length;
+        return { id: panel.id, covered: last ? last.getBoundingClientRect().bottom > navTop + 1 : false, overflow: document.documentElement.scrollWidth > innerWidth + 1, small };
+      });
+      ok(!r.none && r.id === "panel-" + id, `[${scheme}] #/${id}: không mở được bảng điều khiển`);
+      ok(!r.covered, `[${scheme}] #/${id}: thanh điều hướng dưới che phần tử cuối`);
+      ok(!r.overflow, `[${scheme}] #/${id}: tràn ngang`);
+      ok(!r.small, `[${scheme}] #/${id}: ${r.small} nút thấp hơn 32 px`);
+    }
+    ok(errs.length === 0, `[${scheme}] lỗi JavaScript: ` + errs.slice(0, 3).join(" | "));
+    if (scheme === "light") {
+      for (const [h, want] of [["#/sepsis", "panel-px_sepsis"], ["#/tenecteplase", "panel-tnk"], ["#/tin-tuc", "panel-feed"]]) {
+        await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(150);
+        const got = await p.evaluate(() => { const v = [...document.querySelectorAll(".panel")].find(x => x.offsetParent !== null); return v ? v.id : ""; });
+        ok(got === want, `${h} phải mở ${want}, nhận ${got}`);
+      }
+      await p.evaluate(() => { location.hash = "#/khong-co-trang"; }); await p.waitForTimeout(150);
+      ok((await p.inputValue("#searchInput")) === "khong co trang", "Đường dẫn lạ phải được đưa vào ô tìm");
+    }
+    console.log(`Giao diện [${scheme}]: ${ids.length} công cụ`);
+    await ctx.close();
+  }
+  await b.close();
+  console.log(fail ? `\n❌ ${fail} lỗi giao diện, ${pass} đạt` : `\n✅ Tất cả ${pass} kiểm tra giao diện đều đạt`);
+  process.exit(fail ? 1 : 0);
+})();
