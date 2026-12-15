@@ -625,7 +625,8 @@ ok(/store\("nkhs_opengrp"\)/.test(html), "Trang chủ v2.7.6: nhớ nhóm mở t
 ok(/"nkhs_seen_ver","nkhs_opengrp"\]\.forEach/.test(html), "Xóa dữ liệu đã lưu phải xóa cả nkhs_opengrp");
 console.log("Hồi quy v2.7.6 Trang chủ: nhóm gấp lại");
 // Phiên bản v2.7.9
-ok(html.includes('APP_VERSION="2.9.0"'), "APP_VERSION phải là 2.9.0");
+ok(html.includes('APP_VERSION="2.10.0"'), "APP_VERSION phải là 2.10.0");
+ok(/\["2\.10\.0","15\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.10.0");
 // v2.8.0: 13 phác đồ ngộ độc mới
 ["px_metformin","px_benzo","px_corrosive","px_theo","px_lithium","px_valproate","px_bee","px_inh","px_glyphosate","px_ironlead","px_hydrocarbon","px_su","px_rare"].forEach(id => {
   ok(toolIds.has(id), "v2.8.0: thiếu đăng ký TOOLS cho " + id);
@@ -749,6 +750,24 @@ console.log("Hồi quy v2.7.0 wizard kháng sinh: đi hết 5 bước, sửa gi�
   ok(AL.sepsis === "px_sepsis" && AL["tin-tuc"] === "feed" && AL.tenecteplase === "tnk", "Đường tắt bắt buộc: #/sepsis, #/tin-tuc, #/tenecteplase");
   ok(/Không có trang #\//.test(html) && html.includes('si.value=id.replace'), "Đường dẫn lạ phải điền vào ô tìm kèm thông báo");
   console.log("Hồi quy v2.10.0 đường tắt: " + Object.keys(AL).length + " alias + đường dẫn lạ → tìm kiếm");
+}
+
+// v2.10.0 — Mọi công cụ y khoa phải có nguồn bấm được (SOURCES, URL http/https). Ngoại lệ ghi rõ: 8 phác đồ ngộ độc chỉ dựa trên sách Goldfrank / AACT / QĐ 3610-BYT (chưa có liên kết ổn định).
+{
+  const cS = {}; vm.createContext(cS);
+  const si = html.indexOf("var SOURCES={"), sj = html.indexOf("};", si);
+  vm.runInContext('var DOI="https://doi.org/";' + html.slice(si, sj + 2), cS);
+  const SRC = vm.runInContext("SOURCES", cS);
+  const BOOK_ONLY = new Set(["feed","px_benzo","px_corrosive","px_bee","px_inh","px_glyphosate","px_ironlead","px_hydrocarbon","px_su"]);
+  let n = 0;
+  toolIds.forEach(id => {
+    if (BOOK_ONLY.has(id)) return;
+    const s = SRC[id];
+    ok(Array.isArray(s) && s.length > 0, "Công cụ " + id + " chưa có nguồn bấm được (SOURCES)");
+    (s || []).forEach(x => ok(Array.isArray(x) && x[0] && /^https?:\/\/\S+$/.test(x[1]), id + ": nguồn sai định dạng: " + JSON.stringify(x)));
+    if (s) n++;
+  });
+  console.log("Nguồn bấm được v2.10.0: " + n + "/" + (toolIds.size - BOOK_ONLY.size) + " công cụ (ngoại lệ sách: " + (BOOK_ONLY.size - 1) + " phác đồ ngộ độc)");
 }
 
 console.log(fail ? `\n❌ ${fail} lỗi, ${pass} đạt` : `\n✅ Tất cả ${pass} kiểm tra đều đạt`);

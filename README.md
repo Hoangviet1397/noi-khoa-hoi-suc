@@ -3,7 +3,20 @@
 Thang điểm, máy tính lâm sàng, liều thuốc ICU, kháng sinh và phác đồ cấp cứu cho bác sĩ nội khoa và hồi sức — nay có hồ sơ ca zero-data, 5 khóa an toàn chặn thật, tìm theo hội chứng, cây kiến thức toàn bộ và module chống độc Việt Nam.
 
 **Mở app:** https://hoangviet1397.github.io/noi-khoa-hoi-suc/ — thêm vào màn hình chính để mở nhanh như app (cần mạng).
-**Phiên bản hiện tại:** v2.9.0 (01/12/2026) — xem [CHANGELOG.md](CHANGELOG.md).
+**Phiên bản hiện tại:** v2.10.0 (15/12/2026) — xem [CHANGELOG.md](CHANGELOG.md).
+
+## Có gì mới ở v2.10.0
+
+- Công cụ mới — VISAGE: dự đoán rút ống thành công ở bệnh nhân tổn thương não (tuổi < 40, nhìn theo, nỗ lực nuốt, GCS > 10; ≥ 3 điểm ~ 90% thành công; AUC 0,75) — Asehnoune, Anesthesiology 2017.
+- Công cụ mới — ExPreS: điểm dự đoán rút ống 0–100 từ 8 thông số (RSBI khi thử thở, độ giãn nở phổi động, số ngày thở máy, eGCS, sức cơ MRC, Hct, creatinin µmol/L hoặc mg/dL, bệnh thần kinh); nhập số thô, app tự xếp khoảng theo bảng gốc (Baptistella, PLoS One 2021). ≥ 59 cao, 45–58 trung gian, ≤ 44 thấp — nghiên cứu nhỏ một trung tâm, chỉ hỗ trợ.
+- Công cụ mới — Tenecteplase: liều theo cân nặng và số mL (5 mg/mL) cho đột quỵ thiếu máu cấp (15–25 mg, tối đa 25 mg) và STEMI (30–50 mg; ≥ 75 tuổi nửa liều), theo nhãn FDA TNKase 2025, AHA/ASA 2019, ESC 2023, STREAM; cảnh báo không nhầm liều đột quỵ / STEMI / alteplase. Tổng 180 công cụ.
+- Phác đồ Đột quỵ cấp có nút mở thẳng NIHSS và Tenecteplase; NIHSS liên kết ngược về phác đồ và liều tenecteplase.
+- Bản tin 15/12: 5 bài mới (tổng 134) — PEITHO-3 tiêu sợi huyết liều giảm trong thuyên tắc phổi nguy cơ trung bình (Lancet); ketamine so với etomidate khi đặt ống cấp cứu, chỉnh PEEP theo EIT trong ARDS, độ chính xác đánh giá nỗ lực hít vào (AJRCCM); nước muối lạnh động mạch khi lấy huyết khối (JAMA).
+- Đường tắt dễ nhớ: #/sepsis, #/tenecteplase, #/stemi, #/dot-quy, #/ards… mở đúng công cụ (trước đây #/sepsis về trang chủ — Issue #1); đường dẫn không tồn tại được đưa vào ô tìm kèm thông báo.
+- Nguồn bấm được: thêm liên kết DOI / PubMed / nhãn FDA đã kiểm tra cho 32 công cụ và phác đồ còn thiếu (171/171 công cụ có nguồn bấm được; riêng 8 phác đồ ngộ độc chỉ dựa trên sách Goldfrank / AACT / QĐ 3610-BYT).
+- Kỹ thuật: bộ kiểm thử giao diện mới (tests/ui-smoke.js) mở cả 180 công cụ trên màn hình điện thoại 375×667, sáng và tối — không lỗi JavaScript, thanh điều hướng dưới không che nút cuối trang, không tràn ngang, nút cao ≥ 32 px.
+
+Kiểm thử: `node tests/run-tests.js` (tính toán & dữ liệu) và `node tests/ui-smoke.js` (giao diện trên trình duyệt, cần Playwright).
 
 ## Có gì mới ở v2.9.0
 

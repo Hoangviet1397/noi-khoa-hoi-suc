@@ -4,6 +4,17 @@ Số phiên bản và nội dung này cũng hiển thị trong app (chân trang 
 Khi phát hành bản mới: sửa `APP_VERSION`, `APP_DATE` và thêm mục vào `CHANGELOG` ở đầu phần script trong `index.html`
 rồi cập nhật file này. (Lưu ý: từ v2.5.0 app đã bỏ chế độ offline — không còn service worker.)
 
+## v2.10.0 — 15/12/2026 — VISAGE, ExPreS, Tenecteplase; bản tin 15/12; nguồn bấm được; kiểm thử giao diện
+
+- Công cụ mới — VISAGE: dự đoán rút ống thành công ở bệnh nhân tổn thương não (tuổi < 40, nhìn theo, nỗ lực nuốt, GCS > 10; ≥ 3 điểm ~ 90% thành công; AUC 0,75) — Asehnoune, Anesthesiology 2017.
+- Công cụ mới — ExPreS: điểm dự đoán rút ống 0–100 từ 8 thông số (RSBI khi thử thở, độ giãn nở phổi động, số ngày thở máy, eGCS, sức cơ MRC, Hct, creatinin µmol/L hoặc mg/dL, bệnh thần kinh); nhập số thô, app tự xếp khoảng theo bảng gốc (Baptistella, PLoS One 2021). ≥ 59 cao, 45–58 trung gian, ≤ 44 thấp — nghiên cứu nhỏ một trung tâm, chỉ hỗ trợ.
+- Công cụ mới — Tenecteplase: liều theo cân nặng và số mL (5 mg/mL) cho đột quỵ thiếu máu cấp (15–25 mg, tối đa 25 mg) và STEMI (30–50 mg; ≥ 75 tuổi nửa liều), theo nhãn FDA TNKase 2025, AHA/ASA 2019, ESC 2023, STREAM; cảnh báo không nhầm liều đột quỵ / STEMI / alteplase. Tổng 180 công cụ.
+- Phác đồ Đột quỵ cấp có nút mở thẳng NIHSS và Tenecteplase; NIHSS liên kết ngược về phác đồ và liều tenecteplase.
+- Bản tin 15/12: 5 bài mới (tổng 134) — PEITHO-3 tiêu sợi huyết liều giảm trong thuyên tắc phổi nguy cơ trung bình (Lancet); ketamine so với etomidate khi đặt ống cấp cứu, chỉnh PEEP theo EIT trong ARDS, độ chính xác đánh giá nỗ lực hít vào (AJRCCM); nước muối lạnh động mạch khi lấy huyết khối (JAMA).
+- Đường tắt dễ nhớ: #/sepsis, #/tenecteplase, #/stemi, #/dot-quy, #/ards… mở đúng công cụ (trước đây #/sepsis về trang chủ — Issue #1); đường dẫn không tồn tại được đưa vào ô tìm kèm thông báo.
+- Nguồn bấm được: thêm liên kết DOI / PubMed / nhãn FDA đã kiểm tra cho 32 công cụ và phác đồ còn thiếu (171/171 công cụ có nguồn bấm được; riêng 8 phác đồ ngộ độc chỉ dựa trên sách Goldfrank / AACT / QĐ 3610-BYT).
+- Kỹ thuật: bộ kiểm thử giao diện mới (tests/ui-smoke.js) mở cả 180 công cụ trên màn hình điện thoại 375×667, sáng và tối — không lỗi JavaScript, thanh điều hướng dưới không che nút cuối trang, không tràn ngang, nút cao ≥ 32 px.
+
 ## v2.9.0 — 01/12/2026 — Công cụ mới: ENIO — dự đoán rút ống thành công (thần kinh nặng)
 
 - **Công cụ mới — ENIO (tổng 177 công cụ):** dự đoán rút ống thành công ở bệnh nhân thần kinh nặng (GCS ≤ 12 lúc nhập viện, thở máy ≥ 24 giờ), theo Cinotti et al., Intensive Care Med 2022 (1.512 bệnh nhân, 73 ICU, 18 nước; thất bại rút ống trong 5 ngày 19,4%). Bản rút gọn 7 yếu tố (tổng 0–100; 0–29 LR 0,11, 30–69 LR 0,97, 70–100 LR 1,52); AUC kiểm chứng 0,65 — thang chưa có validation độc lập, không quyết định rút ống chỉ dựa vào điểm.
