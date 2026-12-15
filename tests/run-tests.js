@@ -122,6 +122,10 @@ vm.runInContext(grab("var FEED_TOPICS={", "function renderFeed(){"), ctx6);
 const FEED = vm.runInContext("FEED", ctx6), FEED_TOPICS = vm.runInContext("FEED_TOPICS", ctx6);
 const feedDate = vm.runInContext("feedDate", ctx6), feedSorted = vm.runInContext("feedSorted", ctx6);
 console.log("Bản tin v2.6.0: " + FEED.length + " mục");
+// Bản tin 15/12/2026 (gộp vào v2.10.0): 5 bài, DOI kiểm chứng qua PubMed + doi.org
+["10.1016/S0140-6736(26)02412-8","10.1093/ajrccm/aamag666","10.1093/ajrccm/aamag668","10.1001/jama.2026.23982","10.1093/ajrccm/aamag667"].forEach(d => ok(FEED.some(f => f.url === "https://doi.org/" + d), "Bản tin 15/12: thiếu bài DOI " + d));
+ok(FEED.length === 134, "Bản tin phải có 134 mục (129 + 5 bài 15/12), nhận: " + FEED.length);
+
 ok(FEED.length > 30, "Bản tin không còn giới hạn 30 mục (giữ toàn bộ bài đã khôi phục), nhận: " + FEED.length);
 ok(new Set(FEED.map(f => f.url)).size === FEED.length, "URL bài trong feed phải duy nhất (không trùng bài)");
 ok(new Set(FEED.map(f => f.id)).size === FEED.length, "ID mục feed phải duy nhất");
