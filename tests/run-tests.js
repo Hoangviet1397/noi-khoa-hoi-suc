@@ -433,7 +433,7 @@ ok(html.includes('#/px_acs'), "Sgarbossa: kết quả dương phải link tới 
 ["10.1056/NEJM199602223340801","10.1016/j.annemergmed.2012.07.119","10.1016/j.ahj.2015.09.005","10.1093/eurheartj/ehad191"].forEach(d => ok(html.includes(d), "Sgarbossa: thiếu DOI đã kiểm chứng " + d));
 const sgKw = (html.match(/\{id:"sgarbossa"[^}]*kw:"([^"]*)"/) || [])[1] || "";
 ok(/sgarbossa/.test(sgKw) && /lbbb/.test(sgKw) && /block nhanh trai/.test(sgKw), "Sgarbossa: từ khóa phải tìm được bằng 'Sgarbossa', 'LBBB', 'block nhánh trái', nhận: " + sgKw);
-ok(toolIds.size === 177, "Tổng công cụ đăng ký phải là 177 (176 cũ + ENIO), nhận: " + toolIds.size);
+ok(toolIds.size === 180, "Tổng công cụ đăng ký phải là 180 (177 cũ + VISAGE, ExPreS, Tenecteplase v2.10.0), nhận: " + toolIds.size);
 ok((html.match(/cat:"phacdo"/g) || []).length === 60, "Số phác đồ phải là 60 (47 cũ + 13 phác đồ ngộ độc mới)");
 // Bảng điều khiển render được thật (chạy các helper chuỗi + gán P.sgarbossa trong vm)
 const ctxP = { P: {} };
@@ -631,6 +631,110 @@ ok(html.includes('APP_VERSION="2.9.0"'), "APP_VERSION phải là 2.9.0");
 ok(DRUGDB.some(d => d.g === "Pyridoxine"), "v2.8.0: Sổ tay thiếu Pyridoxine");
 ok(MONO["Pyridoxine"] && MONO["Pyridoxine"].dose && MONO["Pyridoxine"].dose.length > 10, "v2.8.0: Sổ tay Pyridoxine thiếu liều");
 console.log("Hồi quy v2.7.0 wizard kháng sinh: đi hết 5 bước, sửa giữa chừng, lỗi (a)(b)(c), hscc.vn, thuốc thay thế");
+
+// v2.10.0: VISAGE, ExPreS, Tenecteplase — đăng ký, nguồn DOI đã kiểm chứng (PubMed/FDA), bảng điều khiển, ca tính tay
+{
+  ["visage","expres","tnk"].forEach(id => {
+    ok(html.includes('{id:"' + id + '",icon:'), "v2.10.0: " + id + " chưa đăng ký trong TOOLS");
+    ok(html.includes('P.' + id + '=head('), "v2.10.0: " + id + " chưa có bảng điều khiển");
+    ok(html.includes('resHTML("res-' + id + '")') && html.includes('setRes("res-' + id + '"'), "v2.10.0: " + id + " id ô kết quả không khớp");
+    ok(new RegExp("\\n " + id + ":\\[\\[").test(html), "v2.10.0: thiếu SOURCES " + id);
+  });
+  ["10.1097/ALN.0000000000001725","10.1371/journal.pone.0248868","10.1161/STR.0000000000000211","10.1056/NEJMoa1301092","setid=e647640d-c395-4b4b-a0be-1162f9c21d84"].forEach(d => ok(html.includes(d), "v2.10.0: thiếu nguồn đã kiểm chứng " + d));
+  ok(html.includes("visage:calcVISAGE") && html.includes("expres:calcExPreS") && html.includes("tnk:calcTNK"), "v2.10.0: chưa gắn vào bảng tự tính (M map)");
+  const kwOf = id => (html.match(new RegExp('\\{id:"' + id + '"[^}]*kw:"([^"]*)"')) || [])[1] || "";
+  ok(/visage/.test(kwOf("visage")) && /rut ong/.test(kwOf("visage")), "VISAGE: từ khóa");
+  ok(/expres/.test(kwOf("expres")) && /rsbi/.test(kwOf("expres")), "ExPreS: từ khóa");
+  ok(/tenecteplase/.test(kwOf("tnk")) && /metalyse/.test(kwOf("tnk")) && /dot quy/.test(kwOf("tnk")) && /stemi/.test(kwOf("tnk")), "TNK: từ khóa (tenecteplase, metalyse, đột quỵ, stemi)");
+  // Phác đồ đột quỵ ↔ NIHSS ↔ TNK
+  const stroke = PROTO.find(p => p.id === "px_stroke");
+  const strokeLinks = JSON.stringify(stroke.nodes);
+  ok(strokeLinks.includes('"@nihss"') && strokeLinks.includes('"@tnk"'), "Phác đồ đột quỵ: phải có nút mở NIHSS và Tenecteplase");
+  ok(html.includes('<a href="#/tnk">Tính liều tenecteplase</a>'), "NIHSS: phải có liên kết tới Tenecteplase");
+  // Render bảng điều khiển trong vm
+  const c = { P: {} }; vm.createContext(c);
+  vm.runInContext(grab("/* ============ Build detail panels ============ */", "var P={};"), c);
+  vm.runInContext(grab("function segHTML(id,label,opts){", "function sumChecks"), c);
+  vm.runInContext("var P={};", c);
+  vm.runInContext(grab("/* ---------- v2.10.0: VISAGE, ExPreS, Tenecteplase ---------- */", "/* ---------- ENIO ---------- */"), c);
+  const pv = vm.runInContext("P.visage", c), pe = vm.runInContext("P.expres", c), pt = vm.runInContext("P.tnk", c);
+  ["vs_age","vs_pursuit","vs_swallow","vs_gcs"].forEach(id => ok(pv.includes('id="' + id + '"'), "VISAGE: thiếu ô " + id));
+  ["ex_rsbi","ex_cdyn","ex_days","ex_egcs","ex_mrc","ex_hct","ex_cr","ex_crunit","ex_neuro"].forEach(id => ok(pe.includes('id="' + id + '"'), "ExPreS: thiếu ô " + id));
+  ["tk_ind","tk_kg","tk_age"].forEach(id => ok(pt.includes('id="' + id + '"'), "TNK: thiếu ô " + id));
+  ok(pt.includes('href="#/px_stroke"') && pt.includes('href="#/px_acs"') && pt.includes('href="#/nihss"'), "TNK: phải liên kết phác đồ đột quỵ, HCVC, NIHSS");
+  // Động: DOM giả
+  const d = { console }; let segs = {}, inputs = {}, last = null;
+  d.$ = id => (id in inputs ? inputs[id] : null);
+  d.document = { querySelector: sel => { const m = sel.match(/^#(\w+) button\.on$/); if (!m) return null; const v = segs[m[1]]; return v == null ? null : { dataset: { v } }; } };
+  d.setRes = (id, big, interp, lv) => { last = { id, big, interp, lv }; };
+  vm.createContext(d);
+  vm.runInContext(grab("function num(id){", "/* ============ Tool registry"), d);
+  vm.runInContext(grab("/* ---------- v2.10.0: VISAGE, ExPreS, Tenecteplase ---------- */", "/* ---------- ENIO ---------- */").replace(/^P\.\w+=head\([\s\S]*?;\n(?=function|var )/gm, ""), d);
+  const run = (fn, s, v) => { segs = Object.assign({}, s || {}); inputs = {}; Object.keys(v || {}).forEach(k => inputs[k] = { value: String(v[k]) }); last = null; vm.runInContext(fn + "();", d); return last; };
+  // VISAGE: 0, 2, 3, 4
+  let r = run("calcVISAGE", {});
+  ok(r && r.id === "res-visage" && /VISAGE = 0 \/ 4/.test(r.big) && r.lv === 2, "VISAGE (a): mặc định 0/4, mức 2");
+  r = run("calcVISAGE", { vs_age: "yes", vs_gcs: "yes" });
+  ok(r && /= 2 \/ 4/.test(r.big) && r.lv === 1 && /77,3%/.test(r.interp), "VISAGE (b): 2/4 → thấp hơn, nhắc tỉ lệ chung 77,3%, mức 1");
+  r = run("calcVISAGE", { vs_pursuit: "yes", vs_swallow: "yes", vs_gcs: "yes" });
+  ok(r && /= 3 \/ 4/.test(r.big) && r.lv === 0 && /90%/.test(r.interp), "VISAGE (c): 3/4 → ~90% thành công");
+  r = run("calcVISAGE", { vs_age: "yes", vs_pursuit: "yes", vs_swallow: "yes", vs_gcs: "yes" });
+  ok(r && /= 4 \/ 4/.test(r.big) && r.lv === 0, "VISAGE (d): 4/4");
+  // ExPreS: tối đa 100, tối thiểu 0, ngưỡng 44/45, 58/59, đổi đơn vị creatinin
+  const ex = (o, neuro, unit) => run("calcExPreS", { ex_neuro: neuro || "no", ex_crunit: unit || "mg" }, o);
+  r = ex({ ex_rsbi: 40, ex_cdyn: 70, ex_days: 2, ex_egcs: 15, ex_mrc: 60, ex_hct: 40, ex_cr: 0.8 });
+  ok(r && /ExPreS = 100 \/ 100/.test(r.big) && r.lv === 0, "ExPreS (a): tối đa 25+15+10+10+10+10+10+10 = 100, nhận " + (r && r.big));
+  r = ex({ ex_rsbi: 120, ex_cdyn: 25, ex_days: 14, ex_egcs: 6, ex_mrc: 10, ex_hct: 20, ex_cr: 3.5 }, "yes");
+  ok(r && /= 0 \/ 100/.test(r.big) && r.lv === 2, "ExPreS (b): tối thiểu 0");
+  // 20 (RSBI 50) + 7 (Cdyn 45) + 7 (5 ngày) + 6 (eGCS 12) + 4 (MRC 30) + 3 (Hct 28) + 7 (Cr 1,1) + 0 (có bệnh TK) = 54 → trung gian
+  r = ex({ ex_rsbi: 50, ex_cdyn: 45, ex_days: 5, ex_egcs: 12, ex_mrc: 30, ex_hct: 28, ex_cr: 1.1 }, "yes");
+  ok(r && /= 54 \/ 100/.test(r.big) && r.lv === 1 && /83,3%/.test(r.interp), "ExPreS (c): 54 → trung gian 83,3%, nhận " + (r && r.big));
+  // 10 (RSBI 60) + 10 (Cdyn 55) + 4 (7 ngày) + 3 (eGCS 10) + 7 (MRC 40) + 3 (Hct 30) + 7 (Cr 1,2) + 0 = 44 → thấp
+  r = ex({ ex_rsbi: 60, ex_cdyn: 55, ex_days: 7, ex_egcs: 10, ex_mrc: 40, ex_hct: 30, ex_cr: 1.2 }, "yes");
+  ok(r && /= 44 \/ 100/.test(r.big) && r.lv === 2 && /57,1%/.test(r.interp), "ExPreS (d): 44 → thấp (ngưỡng ≤ 44), nhận " + (r && r.big));
+  // cùng ca + không bệnh TK (+10) = 54; đổi MRC 50 (+3) và Hct 33 (+4) = 61 → cao; ngưỡng 59: Cr 1,4 (4 thay 7) → 58
+  r = ex({ ex_rsbi: 60, ex_cdyn: 55, ex_days: 7, ex_egcs: 10, ex_mrc: 50, ex_hct: 33, ex_cr: 1.2 });
+  ok(r && /= 61 \/ 100/.test(r.big) && r.lv === 0, "ExPreS (e): 61 → cao, nhận " + (r && r.big));
+  r = ex({ ex_rsbi: 60, ex_cdyn: 55, ex_days: 7, ex_egcs: 10, ex_mrc: 50, ex_hct: 33, ex_cr: 1.4 });
+  ok(r && /= 58 \/ 100/.test(r.big) && r.lv === 1, "ExPreS (f): 58 → trung gian (ngưỡng cao từ 59), nhận " + (r && r.big));
+  // creatinin µmol/L: 97 µmol/L = 1,10 mg/dL → 7đ (giống ca c)
+  r = ex({ ex_rsbi: 50, ex_cdyn: 45, ex_days: 5, ex_egcs: 12, ex_mrc: 30, ex_hct: 28, ex_cr: 97 }, "yes", "umol");
+  ok(r && /= 54 \/ 100/.test(r.big), "ExPreS (g): creatinin 97 µmol/L đổi ra 1,1 mg/dL → 54, nhận " + (r && r.big));
+  // ranh giới bảng gốc: RSBI 42 → 25, 43 → 20; Cdyn 63 → 15, 62 → 10; eGCS 13,5 → 10, 13,4 → 6; Cr 0,99 → 10, 1,0 → 7; 3 → 0
+  const P1 = c2 => vm.runInContext("expresPoints(" + JSON.stringify(c2) + ")", d);
+  const base = { rsbi: 40, cdyn: 70, days: 2, egcs: 15, mrc: 60, hct: 40, cr: 0.8, neuro: false };
+  [["rsbi",42,25],["rsbi",43,20],["rsbi",54,20],["rsbi",55,10],["rsbi",76,10],["rsbi",77,5],["rsbi",90,5],["rsbi",91,0],
+   ["cdyn",63,15],["cdyn",62,10],["cdyn",51,10],["cdyn",50,7],["cdyn",43,7],["cdyn",42,3],["cdyn",32,3],["cdyn",31,0],
+   ["days",3,10],["days",4,7],["days",5,7],["days",6,4],["days",8,4],["days",9,1],["days",10,1],["days",11,0],
+   ["egcs",13.5,10],["egcs",13.4,6],["egcs",11.7,6],["egcs",11.6,3],["egcs",8.9,3],["egcs",8.8,0],
+   ["mrc",49,10],["mrc",48,7],["mrc",37,7],["mrc",36,4],["mrc",25,4],["mrc",24,1],["mrc",13,1],["mrc",12,0],
+   ["hct",37,10],["hct",36,7],["hct",32,7],["hct",31,3],["hct",26,3],["hct",25,1],["hct",22,1],["hct",21,0],
+   ["cr",0.99,10],["cr",1.0,7],["cr",1.2,7],["cr",1.3,4],["cr",1.5,4],["cr",1.6,1],["cr",2.9,1],["cr",3,0]
+  ].forEach(([k, v, want]) => { const o = Object.assign({}, base); o[k] = v; ok(P1(o)[k] === want, `ExPreS ranh giới ${k} = ${v} → ${want} điểm, nhận ${P1(o)[k]}`); });
+  r = ex({ ex_rsbi: 50 });
+  ok(r && r.big === "—" && /còn thiếu/.test(r.interp), "ExPreS (h): thiếu dữ liệu → báo còn thiếu, không tính bừa");
+  r = ex({ ex_rsbi: 50, ex_cdyn: 45, ex_days: 5, ex_egcs: 18, ex_mrc: 30, ex_hct: 28, ex_cr: 1.1 });
+  ok(r && r.big === "—" && /eGCS/.test(r.interp), "ExPreS (i): eGCS 18 → báo lỗi nhập");
+  // Tenecteplase: bảng liều nhãn FDA 2025
+  [[45,15],[59.9,15],[60,17.5],[69,17.5],[70,20],[79.5,20],[80,22.5],[89,22.5],[90,25],[140,25]].forEach(([kg, mg]) => {
+    const x = run("calcTNK", { tk_ind: "stroke" }, { tk_kg: kg });
+    ok(x && x.id === "res-tnk" && x.big.indexOf("Tenecteplase " + String(mg).replace(".", ",") + " mg") === 0, `TNK đột quỵ ${kg} kg → ${mg} mg, nhận ${x && x.big}`);
+    ok(x && x.big.includes("= " + String(mg / 5).replace(".", ",") + " mL"), `TNK đột quỵ ${kg} kg → ${mg / 5} mL`);
+  });
+  [[55,30],[65,35],[75,40],[85,45],[95,50]].forEach(([kg, mg]) => {
+    let x = run("calcTNK", { tk_ind: "stemi" }, { tk_kg: kg, tk_age: 60 });
+    ok(x && x.big.indexOf("Tenecteplase " + mg + " mg") === 0, `TNK STEMI ${kg} kg, 60 tuổi → ${mg} mg, nhận ${x && x.big}`);
+    x = run("calcTNK", { tk_ind: "stemi" }, { tk_kg: kg, tk_age: 75 });
+    ok(x && x.big.indexOf("Tenecteplase " + String(mg / 2).replace(".", ",") + " mg") === 0 && /NỬA LIỀU/.test(x.interp), `TNK STEMI ${kg} kg, 75 tuổi → nửa liều ${mg / 2} mg`);
+  });
+  r = run("calcTNK", { tk_ind: "stroke" }, { tk_kg: 300 });
+  ok(r && r.big === "—", "TNK: 300 kg → báo kiểm tra lại, không ra liều");
+  r = run("calcTNK", { tk_ind: "stemi" }, { tk_kg: 70 });
+  ok(r && r.big === "—" && /tuổi/.test(r.interp), "TNK STEMI: thiếu tuổi → yêu cầu nhập tuổi (nửa liều ≥ 75)");
+  r = run("calcTNK", { tk_ind: "stroke" }, { tk_kg: 200, tk_age: 80 });
+  ok(r && /25 mg/.test(r.big) && !/NỬA/.test(r.interp), "TNK đột quỵ: không áp nửa liều theo tuổi, trần 25 mg");
+  console.log("Hồi quy v2.10.0 VISAGE + ExPreS + Tenecteplase: đăng ký, nguồn, bảng điều khiển, ca tính, ranh giới bảng gốc, liên kết đột quỵ");
+}
 
 console.log(fail ? `\n❌ ${fail} lỗi, ${pass} đạt` : `\n✅ Tất cả ${pass} kiểm tra đều đạt`);
 process.exit(fail ? 1 : 0);

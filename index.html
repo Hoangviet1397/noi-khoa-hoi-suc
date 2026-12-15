@@ -854,6 +854,8 @@ var TOOLS=[
  {id:"sofa",icon:"🫀",cat:"hoisuc",catName:"Hồi sức",name:"SOFA Score",desc:"Đánh giá suy đa tạng và tiên lượng tử vong trong ICU / nhiễm trùng huyết.",kw:"sofa suy da tang sepsis nhiem trung huyet"},
  {id:"qsofa",icon:"⚡",cat:"hoisuc",catName:"Hồi sức",name:"qSOFA",desc:"Sàng lọc nhanh nguy cơ xấu ở bệnh nhân nghi nhiễm trùng ngoài ICU.",kw:"qsofa sepsis sang loc"},
  {id:"enio",icon:"🫁",cat:"hoisuc",catName:"Hồi sức",name:"ENIO — Dự đoán rút ống thành công (thần kinh nặng)",desc:"Dự đoán rút ống thành công ở bệnh nhân thần kinh nặng (GCS ≤ 12, thở máy ≥ 24 giờ): bản rút gọn 7 yếu tố (Cinotti 2022).",kw:"enio rut ong cai may tho may than kinh extubation neurocritical gcs ho nuot phan xa non"},
+ {id:"visage",icon:"👁️",cat:"hoisuc",catName:"Hồi sức",name:"VISAGE — Dự đoán rút ống thành công (tổn thương não)",desc:"4 yếu tố tại giường (tuổi < 40, nhìn theo, nỗ lực nuốt, GCS > 10): ≥ 3 điểm ~ 90% rút ống thành công (Asehnoune 2017).",kw:"visage rut ong cai may tho may than kinh extubation brain injury chan thuong so nao nhin theo nuot gcs asehnoune"},
+ {id:"expres",icon:"📉",cat:"hoisuc",catName:"Hồi sức",name:"ExPreS — Điểm dự đoán rút ống",desc:"8 thông số (RSBI khi thử thở, độ giãn nở phổi động, số ngày thở máy, eGCS, sức cơ MRC, Hct, creatinin, bệnh thần kinh): 0–100 điểm (Baptistella 2021).",kw:"expres extubation predictive score rut ong cai may tho may rsbi tobin compliance mrc suc co hematocrit creatinin"},
  {id:"news2",icon:"📈",cat:"hoisuc",catName:"Hồi sức",name:"NEWS2",desc:"Điểm cảnh báo sớm theo dấu hiệu sinh tồn — theo dõi diễn biến toàn viện.",kw:"news2 canh bao som sinh ton"},
  {id:"apache",icon:"🏥",cat:"hoisuc",catName:"Hồi sức",name:"APACHE II",desc:"Tiên lượng tử vong ICU trong 24 giờ đầu nhập hồi sức.",kw:"apache ii tien luong tu vong icu"},
  {id:"gcs",icon:"🧠",cat:"thankinh",catName:"Thần kinh",name:"Glasgow Coma Scale (GCS)",desc:"Đánh giá tri giác: mắt – lời nói – vận động, tổng 3–15 điểm.",kw:"glasgow gcs tri giac hon me"},
@@ -875,6 +877,7 @@ var TOOLS=[
  {id:"vaso",icon:"💉",cat:"hoisuc",catName:"Hồi sức",name:"Tính liều truyền thuốc ICU",desc:"17 thuốc: vận mạch, an thần – giảm đau, insulin, heparin, nicardipine, nitroglycerin, amiodarone, furosemide — liều ↔ mL/giờ.",kw:"truyen thuoc bom tiem dien van mach noradrenaline norepinephrine adrenaline dobutamine dopamine vasopressin phenylephrine propofol midazolam fentanyl morphine dexmedetomidine insulin heparin nicardipine nitroglycerin amiodarone furosemide an than giam dau ml/gio toc do"},
  {id:"fluids",icon:"💧",cat:"hoisuc",catName:"Hồi sức",name:"Dịch hồi sức & dịch duy trì",desc:"30 mL/kg trong sốc nhiễm trùng, nhu cầu nước – điện giải duy trì.",kw:"dich truyen bu dich hoi suc duy tri 30 ml/kg ringer"},
  {id:"cam",icon:"🌀",cat:"thankinh",catName:"Thần kinh",name:"CAM-ICU — Mê sảng",desc:"Phát hiện mê sảng ở bệnh nhân ICU theo 4 đặc điểm.",kw:"cam icu me sang delirium lu lan"},
+ {id:"tnk",icon:"💉",cat:"thankinh",catName:"Thần kinh",name:"Tenecteplase — Liều tiêu sợi huyết (đột quỵ / STEMI)",desc:"Liều theo cân nặng và số mL (5 mg/mL): đột quỵ thiếu máu cấp tối đa 25 mg; STEMI 30–50 mg, ≥ 75 tuổi nửa liều. Kèm mục tiêu huyết áp, lưu ý an toàn.",kw:"tenecteplase tnk tnkase metalyse tieu soi huyet thrombolysis dot quy nhoi mau nao stemi nhoi mau co tim lieu"},
  {id:"nihss",icon:"🧠",cat:"thankinh",catName:"Thần kinh",name:"NIHSS — Thang điểm đột quỵ",desc:"15 mục, 0–42 điểm — mức độ đột quỵ, gợi ý tắc mạch lớn.",kw:"nihss dot quy stroke nhoi mau nao tieu soi huyet"},
  {id:"ich",icon:"🩸",cat:"thankinh",catName:"Thần kinh",name:"ICH Score — Xuất huyết não",desc:"Tiên lượng tử vong 30 ngày, kèm tính thể tích ABC/2.",kw:"ich xuat huyet nao chay mau nao abc/2"},
  {id:"abcd2",icon:"⚡",cat:"thankinh",catName:"Thần kinh",name:"ABCD² — Nguy cơ đột quỵ sau TIA",desc:"Nguy cơ đột quỵ 2 ngày sau cơn thiếu máu não thoáng qua, kèm chỉ định kháng tiểu cầu kép.",kw:"abcd2 abcd tia thieu mau nao thoang qua dot quy khang tieu cau kep clopidogrel"},
@@ -1061,6 +1064,9 @@ var SOURCES={
  sofa:[["Sepsis-3 (JAMA 2016)",DOI+"10.1001/jama.2016.0287"]],
  qsofa:[["Sepsis-3 (JAMA 2016)",DOI+"10.1001/jama.2016.0287"]],
  enio:[["Cinotti et al. 2022 — Extubation in neurocritical care patients: the ENIO international prospective study (Intensive Care Med)",DOI+"10.1007/s00134-022-06825-8"]],
+ visage:[["Asehnoune et al. 2017 — Extubation Success Prediction in a Multicentric Cohort of Patients with Severe Brain Injury (Anesthesiology)",DOI+"10.1097/ALN.0000000000001725"],["PubMed 28640020","https://pubmed.ncbi.nlm.nih.gov/28640020/"]],
+ expres:[["Baptistella et al. 2021 — Extubation Predictive Score (ExPreS), PLoS One (bảng điểm: Fig 3)",DOI+"10.1371/journal.pone.0248868"],["Toàn văn mở PMC7971695","https://pmc.ncbi.nlm.nih.gov/articles/PMC7971695/"]],
+ tnk:[["FDA — TNKase (tenecteplase) prescribing information, 2025 (đột quỵ + STEMI, DailyMed)","https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e647640d-c395-4b4b-a0be-1162f9c21d84"],["AHA/ASA 2019 — Early Management of Acute Ischemic Stroke (Stroke)",DOI+"10.1161/STR.0000000000000211"],["ESC 2023 — Acute Coronary Syndromes Guidelines (Eur Heart J)",DOI+"10.1093/eurheartj/ehad191"],["STREAM — Armstrong et al., NEJM 2013 (nửa liều ở ≥ 75 tuổi)",DOI+"10.1056/NEJMoa1301092"]],
  news2:[["RCP — National Early Warning Score (NEWS) 2","https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/"]],
  apache:[["Knaus 1985 — APACHE II (Crit Care Med)",DOI+"10.1097/00003246-198510000-00009"]],
  gcs:[["Teasdale & Jennett 1974 — GCS (Lancet)",DOI+"10.1016/S0140-6736(74)91639-0"]],
@@ -1847,6 +1853,93 @@ P.qsofa=head("⚡","qSOFA","Mỗi tiêu chí 1 điểm. qSOFA ≥ 2 gợi ý ngu
  '<div class="checks"><label><input type="checkbox" id="qf0" data-v="1"/> Nhịp thở ≥ 22 lần/phút <span class="pts">+1</span></label><label><input type="checkbox" id="qf1" data-v="1"/> Tri giác thay đổi — GCS &lt; 15 <span class="pts">+1</span></label><label><input type="checkbox" id="qf2" data-v="1"/> Huyết áp tâm thu ≤ 100 mmHg <span class="pts">+1</span></label></div>'+actions("calcQSOFA")+
  '<div class="notebox warn"><h4>Khuyến cáo</h4>qSOFA ≥ 2: lấy lactate, cấy máu, kháng sinh sớm, đánh giá SOFA và theo dõi sát. qSOFA &lt; 2 không loại trừ nhiễm trùng huyết.</div><p class="src">Nguồn: Sepsis-3, JAMA 2016; SSC 2021 khuyến cáo không dùng qSOFA đơn độc.</p>';
 
+/* ---------- v2.10.0: VISAGE, ExPreS, Tenecteplase ---------- */
+P.visage=head("👁️","VISAGE — Dự đoán rút ống thành công (tổn thương não)","Bệnh nhân tổn thương não nặng đang thở máy, đã qua thử thở tự nhiên (SBT). Đánh giá 4 yếu tố vào ngày rút ống, mỗi yếu tố 1 điểm (0–4). Nghiên cứu gốc: 437 bệnh nhân, 4 ICU (Pháp), 77,3% rút ống thành công.")+resHTML("res-visage")+
+ segHTML("vs_age","Tuổi < 40?",[["no","Không — 0đ"],["yes","Có — 1đ"]])+
+ segHTML("vs_pursuit","Nhìn theo (visual pursuit)?",[["no","Không — 0đ"],["yes","Có — 1đ"]])+
+ segHTML("vs_swallow","Có nỗ lực nuốt?",[["no","Không — 0đ"],["yes","Có — 1đ"]])+
+ segHTML("vs_gcs","GCS > 10 (ngày rút ống)?",[["no","Không (≤ 10) — 0đ"],["yes","Có — 1đ"]])+
+ actions("calcVISAGE")+
+ '<div class="notebox info"><h4>Diễn giải &amp; giới hạn</h4><ul><li><strong>≥ 3 điểm:</strong> khoảng 90% rút ống thành công trong nghiên cứu gốc.</li><li><strong>&lt; 3 điểm:</strong> bài gốc không công bố tỉ lệ riêng cho từng mức — chỉ biết khả năng thành công thấp hơn; tỉ lệ thành công chung của cả nhóm là 77,3%.</li><li>AUC 0,75 (KTC 95% 0,69–0,81); sau kiểm định nội bootstrap 0,73. Thang được xây dựng ở Pháp, chưa có kiểm chứng ngoài rộng rãi — dùng kèm SBT, ho, lượng đàm, áp lực hít vào tối đa; không quyết định rút ống chỉ dựa vào điểm.</li><li>Xem thêm <a href="#/enio">ENIO</a> (cohort quốc tế lớn hơn) và <a href="#/expres">ExPreS</a>.</li></ul></div>'+
+ '<p class="src">Nguồn: Asehnoune K et al., Anesthesiology 2017;127(2):338–346 (DOI 10.1097/ALN.0000000000001725).</p>';
+function calcVISAGE(){
+ var s=0;["vs_age","vs_pursuit","vs_swallow","vs_gcs"].forEach(function(id){if(segVal(id)==="yes")s++;});
+ var big="VISAGE = "+s+" / 4",t,lv;
+ if(s>=3){t="≥ 3 điểm: khả năng rút ống thành công CAO — khoảng 90% trong nghiên cứu gốc (Asehnoune 2017). Vẫn cần SBT đạt, ho đủ mạnh và lượng đàm chấp nhận được.";lv=0;}
+ else{t="< 3 điểm: khả năng rút ống thành công THẤP HƠN (bài gốc không công bố tỉ lệ cho từng mức; tỉ lệ chung cả nhóm 77,3%). Cân nhắc tối ưu thêm, chuẩn bị phương án nếu thất bại (đặt lại ống, mở khí quản theo kế hoạch).";lv=s<=1?2:1;}
+ t+=" AUC chỉ 0,75 — không quyết định rút ống chỉ dựa vào điểm này.";
+ setRes("res-visage",big,t,lv);
+}
+
+P.expres=head("📉","ExPreS — Điểm dự đoán rút ống","Bệnh nhân thở máy xâm nhập > 24 giờ, giai đoạn cuối cai máy (PSV 7 cmH2O trên PEEP), đã qua SBT ống chữ T 30 phút. Rút ống thất bại = đặt lại ống hoặc phải thở máy không xâm nhập trong 48 giờ. Tổng 0–100 điểm; nhập số thô, app tự xếp khoảng theo bảng điểm gốc (Fig 3).")+resHTML("res-expres")+
+ '<div class="frow">'+numHTML("ex_rsbi","RSBI khi thử thở (f/Vt)","vd 48","lần/phút/L")+numHTML("ex_cdyn","Độ giãn nở phổi động","vd 55","mL/cmH2O")+'</div>'+
+ '<div class="frow">'+numHTML("ex_days","Số ngày thở máy","vd 5","ngày")+numHTML("ex_egcs","GCS ước tính (eGCS)","vd 14,7","3–15")+'</div>'+
+ '<div class="frow">'+numHTML("ex_mrc","Sức cơ MRC","vd 48","0–60")+numHTML("ex_hct","Hematocrit","vd 30","%")+'</div>'+
+ '<div class="frow">'+numHTML("ex_cr","Creatinin","vd 90")+segHTML("ex_crunit","Đơn vị creatinin",[["umol","µmol/L"],["mg","mg/dL"]])+'</div>'+
+ segHTML("ex_neuro","Có bệnh thần kinh kèm theo (neurologic comorbidity)?",[["no","Không — 10đ"],["yes","Có — 0đ"]])+
+ actions("calcExPreS")+
+ '<table class="mini"><tr><th>Thông số</th><th>Khoảng → điểm</th></tr><tr><td>RSBI khi SBT</td><td>≤ 42 → 25; 43–54 → 20; 55–76 → 10; 77–90 → 5; ≥ 91 → 0</td></tr><tr><td>Độ giãn nở động</td><td>≥ 63 → 15; 51–62 → 10; 43–50 → 7; 32–42 → 3; &lt; 32 → 0</td></tr><tr><td>Ngày thở máy</td><td>1–3 → 10; 4–5 → 7; 6–8 → 4; 9–10 → 1; ≥ 11 → 0</td></tr><tr><td>eGCS</td><td>≥ 13,5 → 10; 11,7–13,4 → 6; 8,9–11,6 → 3; &lt; 8,9 → 0</td></tr><tr><td>MRC</td><td>49–60 → 10; 37–48 → 7; 25–36 → 4; 13–24 → 1; 0–12 → 0</td></tr><tr><td>Hematocrit (%)</td><td>≥ 37 → 10; 32–36 → 7; 26–31 → 3; 22–25 → 1; &lt; 22 → 0</td></tr><tr><td>Creatinin (mg/dL)</td><td>≤ 0,99 → 10; 1,0–1,2 → 7; 1,3–1,5 → 4; 1,6–2,9 → 1; ≥ 3 → 0</td></tr><tr><td>Bệnh thần kinh</td><td>Không → 10; Có → 0</td></tr></table>'+
+ '<div class="notebox info"><h4>Diễn giải &amp; giới hạn</h4><ul><li><strong>≥ 59:</strong> khả năng thành công cao (98,7% trong cohort xây dựng; không ca nào ≥ 59 thất bại ở cohort kiểm chứng). <strong>45–58:</strong> trung gian (83,3%). <strong>≤ 44:</strong> thấp (57,1%).</li><li>Giá trị nằm giữa hai khoảng trong bảng gốc (vd RSBI 42,5; creatinin 1,25 mg/dL) được xếp theo ngưỡng làm tròn gần nhất. Creatinin µmol/L được đổi sang mg/dL (÷ 88,4).</li><li>eGCS: GCS ước tính cho bệnh nhân đặt ống (thành phần lời nói ước tính theo Meredith 1998), như trong bài gốc.</li><li>Nghiên cứu một trung tâm (Brazil): cohort xây dựng 110 ca chỉ 9 ca thất bại, kiểm chứng 83 ca chỉ 2 ca thất bại — NPV thấp (11–23%), độ tin cậy hạn chế. Không thay thế SBT và đánh giá lâm sàng.</li></ul></div>'+
+ '<p class="src">Nguồn: Baptistella AR et al., PLoS One 2021;16(3):e0248868 (DOI 10.1371/journal.pone.0248868), Fig 3 — bảng điểm ExPreS.</p>';
+function exBand(x,cuts){for(var i=0;i<cuts.length;i++){if(cuts[i][0](x))return cuts[i][1];}return 0;}
+function expresPoints(v){
+ return {
+  rsbi:exBand(v.rsbi,[[function(x){return x<42.5},25],[function(x){return x<54.5},20],[function(x){return x<76.5},10],[function(x){return x<90.5},5]]),
+  cdyn:exBand(v.cdyn,[[function(x){return x>=62.5},15],[function(x){return x>=50.5},10],[function(x){return x>=42.5},7],[function(x){return x>=31.5},3]]),
+  days:exBand(v.days,[[function(x){return x<3.5},10],[function(x){return x<5.5},7],[function(x){return x<8.5},4],[function(x){return x<10.5},1]]),
+  egcs:exBand(v.egcs,[[function(x){return x>=13.45},10],[function(x){return x>=11.65},6],[function(x){return x>=8.85},3]]),
+  mrc:exBand(v.mrc,[[function(x){return x>=48.5},10],[function(x){return x>=36.5},7],[function(x){return x>=24.5},4],[function(x){return x>=12.5},1]]),
+  hct:exBand(v.hct,[[function(x){return x>=36.5},10],[function(x){return x>=31.5},7],[function(x){return x>=25.5},3],[function(x){return x>=21.5},1]]),
+  cr:exBand(v.cr,[[function(x){return x<0.995},10],[function(x){return x<1.25},7],[function(x){return x<1.55},4],[function(x){return x<2.95},1]]),
+  neuro:v.neuro?0:10
+ };
+}
+function calcExPreS(){
+ var cr=num("ex_cr"),cu=segVal("ex_crunit");
+ var v={rsbi:num("ex_rsbi"),cdyn:num("ex_cdyn"),days:num("ex_days"),egcs:num("ex_egcs"),mrc:num("ex_mrc"),hct:num("ex_hct"),cr:(cr==null?null:(cu==="mg"?cr:cr/88.4)),neuro:segVal("ex_neuro")==="yes"};
+ var names={rsbi:"RSBI",cdyn:"độ giãn nở phổi",days:"số ngày thở máy",egcs:"eGCS",mrc:"MRC",hct:"Hct",cr:"creatinin"};
+ var miss=Object.keys(names).filter(function(k){return v[k]==null;});
+ if(miss.length){setRes("res-expres","—","Nhập đủ 7 thông số số (còn thiếu: "+miss.map(function(k){return names[k]}).join(", ")+").",null);return;}
+ var bad=[];if(v.egcs<3||v.egcs>15)bad.push("eGCS phải trong 3–15");if(v.mrc<0||v.mrc>60)bad.push("MRC phải trong 0–60");if(v.hct<5||v.hct>75)bad.push("Hct ngoài khoảng hợp lý (5–75%)");if(v.rsbi<=0||v.cdyn<=0||v.days<0||v.cr<=0)bad.push("giá trị phải dương");
+ if(bad.length){setRes("res-expres","—","Kiểm tra lại số liệu: "+bad.join("; ")+".",null);return;}
+ var pt=expresPoints(v),s=0;Object.keys(pt).forEach(function(k){s+=pt[k];});
+ var big="ExPreS = "+s+" / 100",t,lv;
+ if(s>=59){t="≥ 59: khả năng rút ống thành công CAO (98,7% trong cohort xây dựng).";lv=0;}
+ else if(s>=45){t="45–58: TRUNG GIAN (83,3% thành công trong cohort xây dựng).";lv=1;}
+ else{t="≤ 44: khả năng thành công THẤP (57,1%). Cân nhắc trì hoãn, tối ưu thêm (sức cơ, cân bằng dịch, thiếu máu, chức năng thận) và đánh giá lại.";lv=2;}
+ t+=" Điểm thành phần: RSBI "+pt.rsbi+", giãn nở "+pt.cdyn+", ngày thở máy "+pt.days+", eGCS "+pt.egcs+", MRC "+pt.mrc+", Hct "+pt.hct+", creatinin "+pt.cr+" ("+fmt(v.cr,2)+" mg/dL), bệnh thần kinh "+pt.neuro+". Nghiên cứu nhỏ, một trung tâm — chỉ hỗ trợ, không thay thế SBT và đánh giá lâm sàng.";
+ setRes("res-expres",big,t,lv);
+}
+
+P.tnk=head("💉","Tenecteplase — Liều tiêu sợi huyết (đột quỵ / STEMI)","Tính liều tenecteplase theo cân nặng và số mL cần rút (dung dịch đã pha 5 mg/mL). Tiêm tĩnh mạch 1 lần trong 5 giây. Chỉ dùng sau khi đã rà chống chỉ định theo phác đồ.")+resHTML("res-tnk")+
+ segHTML("tk_ind","Chỉ định",[["stroke","Đột quỵ thiếu máu cấp"],["stemi","STEMI"]])+
+ '<div class="frow">'+numHTML("tk_kg","Cân nặng","vd 60","kg")+numHTML("tk_age","Tuổi (STEMI)","vd 65","tuổi")+'</div>'+
+ actions("calcTNK")+
+ '<table class="mini"><tr><th>Cân nặng</th><th>Đột quỵ (mg / mL)</th><th>STEMI (mg / mL)</th></tr><tr><td>&lt; 60 kg</td><td>15 / 3</td><td>30 / 6</td></tr><tr><td>60 – &lt; 70</td><td>17,5 / 3,5</td><td>35 / 7</td></tr><tr><td>70 – &lt; 80</td><td>20 / 4</td><td>40 / 8</td></tr><tr><td>80 – &lt; 90</td><td>22,5 / 4,5</td><td>45 / 9</td></tr><tr><td>≥ 90</td><td>25 / 5</td><td>50 / 10</td></tr></table>'+
+ '<div class="notebox warn"><h4>An toàn</h4><ul><li><strong>Không nhầm liều:</strong> đột quỵ ≈ 0,25 mg/kg, TỐI ĐA 25 mg — bằng một nửa liều STEMI. Không nhầm với alteplase (0,9 mg/kg, truyền 60 phút).</li><li>Đột quỵ: HA phải &lt; 185/110 trước tiêm và giữ &lt; 180/105 trong 24 giờ; không dùng kháng tiểu cầu / kháng đông 24 giờ; nhãn FDA ghi trong 3 giờ, hướng dẫn AHA/ASA dùng trong 4,5 giờ. Rà chống chỉ định: <a href="#/px_stroke">phác đồ Đột quỵ cấp</a>, chấm <a href="#/nihss">NIHSS</a>.</li><li>STEMI: chỉ khi không PCI kịp (≤ 120 phút); ≥ 75 tuổi dùng nửa liều (ESC 2023, STREAM); kèm aspirin + clopidogrel + chống đông, chuyển PCI trong 2–24 giờ. Xem <a href="#/px_acs">phác đồ Hội chứng vành cấp</a>.</li><li>Pha lọ với nước cất đi kèm thành 5 mg/mL, không lắc. Tráng đường truyền có dextrose bằng NaCl 0,9% trước và sau tiêm (dễ kết tủa).</li></ul></div>'+
+ '<p class="src">Nguồn: FDA TNKase prescribing information 2025 (bảng liều đột quỵ + STEMI); AHA/ASA 2019; ESC 2023 ACS; STREAM (NEJM 2013).</p>';
+var TNK_BANDS=[[60,15,30],[70,17.5,35],[80,20,40],[90,22.5,45],[1e9,25,50]];
+function tnkDose(ind,kg,age){
+ if(kg==null||kg<=0)return null;
+ var b=TNK_BANDS.filter(function(x){return kg<x[0];})[0];
+ var mg=ind==="stemi"?b[2]:b[1],half=false;
+ if(ind==="stemi"&&age!=null&&age>=75){mg=mg/2;half=true;}
+ return {mg:mg,ml:mg/5,half:half};
+}
+function calcTNK(){
+ var ind=segVal("tk_ind")||"stroke",kg=num("tk_kg"),age=num("tk_age");
+ if(kg==null){setRes("res-tnk","—","Nhập cân nặng (kg). Liều tính theo khoảng cân nặng của nhãn thuốc.",null);return;}
+ if(kg<30||kg>250){setRes("res-tnk","—","Cân nặng "+fmt(kg,1)+" kg ngoài khoảng hợp lý (30–250 kg) — kiểm tra lại.",null);return;}
+ if(ind==="stemi"&&age==null){setRes("res-tnk","—","STEMI: nhập tuổi — bệnh nhân ≥ 75 tuổi dùng nửa liều.",null);return;}
+ var d=tnkDose(ind,kg,age);
+ var big="Tenecteplase "+fmt(d.mg,1)+" mg = "+fmt(d.ml,2)+" mL (5 mg/mL)",t;
+ if(ind==="stroke"){t="Đột quỵ thiếu máu cấp, "+fmt(kg,1)+" kg: "+fmt(d.mg,1)+" mg tiêm TM 1 lần trong 5 giây (≈ 0,25 mg/kg, tối đa 25 mg). Trước tiêm: HA < 185/110, đã loại xuất huyết trên CT, rà chống chỉ định; sau tiêm: HA < 180/105 và theo dõi thần kinh sát trong 24 giờ, không kháng tiểu cầu / kháng đông 24 giờ.";}
+ else{t="STEMI, "+fmt(kg,1)+" kg"+(d.half?", "+fmt(age,0)+" tuổi ≥ 75 → NỬA LIỀU":"")+": "+fmt(d.mg,1)+" mg tiêm TM 1 lần trong 5 giây. Kèm aspirin + clopidogrel + chống đông; chuyển can thiệp PCI (cấp cứu nếu thất bại tái tưới máu, thường quy trong 2–24 giờ).";}
+ t+=" Kiểm tra lại cân nặng — ước lượng sai đổi bậc liều.";
+ setRes("res-tnk",big,t,null);
+}
+
+/* ---------- ENIO ---------- */
 P.enio=head("🫁","ENIO — Dự đoán rút ống thành công (thần kinh nặng)","Bệnh nhân thần kinh nặng: GCS ≤ 12 lúc nhập viện, thở máy xâm nhập ≥ 24 giờ, đã qua thử thở tự nhiên (SBT). Rút ống thất bại = phải đặt lại nội khí quản trong 5 ngày (19,4% trong nghiên cứu gốc: 231/1.193 ca). Bản rút gọn 7 yếu tố, tính nhanh ở giường bệnh.")+resHTML("res-enio")+
  segHTML("en_tbi","Chấn thương sọ não (TBI)?",[["no","Không — 0đ"],["yes","Có — 8đ"]])+
  selHTML("en_temp","Thân nhiệt ngày rút ống (°C)",[[15,"< 36,5 — 15đ"],[13,"36,5–36,9 — 13đ"],[9,"37–37,9 — 9đ",true],[0,"≥ 38 — 0đ"]])+
@@ -2149,7 +2242,7 @@ var NIH=[["n1a","1a. Mức ý thức",[[0,"Tỉnh táo"],[1,"Ngủ gà, đánh t
 ["n11","11. Triệt tiêu / lãng quên nửa người",[[0,"Không"],[1,"Một thể thức cảm giác"],[2,"Lãng quên nặng / nhiều thể thức"]]]];
 P.nihss=head("🧠","NIHSS — Thang điểm đột quỵ","15 mục, 0–42 điểm. Chấm theo đáp ứng đầu tiên, không hướng dẫn lại bệnh nhân. Mặc định 0 điểm ở mọi mục.")+resHTML("res-nihss")+
  NIH.map(function(it){return selHTML(it[0],it[1],it[2].map(function(o,i){return [o[0],o[0]+" — "+o[1],i===0]}))}).join("")+actions("calcNIHSS")+
- '<table class="mini"><tr><th>NIHSS</th><th>Mức độ</th></tr><tr><td>0</td><td>Không có triệu chứng đột quỵ</td></tr><tr><td>1–4</td><td>Nhẹ</td></tr><tr><td>5–15</td><td>Trung bình</td></tr><tr><td>16–20</td><td>Trung bình–nặng</td></tr><tr><td>21–42</td><td>Nặng</td></tr></table><p class="hint">Chỉ định tiêu sợi huyết dựa trên thời gian, hình ảnh và mức độ gây tàn phế của thiếu sót — không dựa riêng vào ngưỡng NIHSS. NIHSS ≥ 6 gợi ý tắc mạch lớn: chụp CTA/MRA để cân nhắc lấy huyết khối.</p><p class="src">Nguồn: NIH Stroke Scale; AHA/ASA Acute Ischemic Stroke Guideline 2019.</p>';
+ '<table class="mini"><tr><th>NIHSS</th><th>Mức độ</th></tr><tr><td>0</td><td>Không có triệu chứng đột quỵ</td></tr><tr><td>1–4</td><td>Nhẹ</td></tr><tr><td>5–15</td><td>Trung bình</td></tr><tr><td>16–20</td><td>Trung bình–nặng</td></tr><tr><td>21–42</td><td>Nặng</td></tr></table><p class="hint">Chỉ định tiêu sợi huyết dựa trên thời gian, hình ảnh và mức độ gây tàn phế của thiếu sót — không dựa riêng vào ngưỡng NIHSS. NIHSS ≥ 6 gợi ý tắc mạch lớn: chụp CTA/MRA để cân nhắc lấy huyết khối.</p><p class="hint">➡️ <a href="#/px_stroke">Phác đồ Đột quỵ cấp</a> · <a href="#/tnk">Tính liều tenecteplase</a></p><p class="src">Nguồn: NIH Stroke Scale; AHA/ASA Acute Ischemic Stroke Guideline 2019.</p>';
 function calcNIHSS(){var s=NIH.reduce(function(a,it){return a+parseInt($(it[0]).value)},0);var cls=s===0?"Không có triệu chứng đột quỵ":s<=4?"Đột quỵ nhẹ":s<=15?"Đột quỵ trung bình":s<=20?"Đột quỵ trung bình–nặng":"Đột quỵ nặng";setRes("res-nihss","NIHSS = "+s+" / 42",cls+"."+(s>=6?" NIHSS ≥ 6: nghi tắc mạch lớn — chụp CTA/MRA sớm, liên hệ can thiệp lấy huyết khối.":"")+" Đánh giá lại sau tiêu sợi huyết / can thiệp và khi có thay đổi lâm sàng (tăng ≥ 4 điểm = xấu đi có ý nghĩa).",s===0?0:s<=4?1:s<=15?2:3);}
 
 /* ---------- ICH score ---------- */
@@ -2749,9 +2842,9 @@ var PROTO=[
 
 {id:"px_stroke",grp:"Cấp cứu",icon:"🧠",name:"Đột quỵ cấp",desc:"Khung giờ, CT, tiêu sợi huyết, lấy huyết khối, xuất huyết não.",kw:"dot quy cap nhoi mau nao tieu soi huyet alteplase tenecteplase lay huyet khoi",src:"AHA/ASA Acute Ischemic Stroke Guideline 2025.",start:"n1",nodes:{
  n1:{q:"Thời điểm khởi phát / lần cuối còn bình thường?",o:[["≤ 4,5 giờ","s1"],["4,5–24 giờ","s4"],["> 24 giờ / thức dậy với đột quỵ, không rõ giờ","s5"]]},
- s1:{t:"Đánh giá khẩn",info:["Glucose mao mạch; CT sọ không cản quang (± CTA mạch não) ngay; NIHSS.","Mục tiêu từ lúc vào viện đến tiêm thuốc ≤ 60 phút."],q:"CT có xuất huyết?",o:[["Có","e5"],["Không","s2"]]},
- s2:{q:"Có chống chỉ định tiêu sợi huyết? (xuất huyết nội sọ trước đây, đột quỵ / chấn thương sọ nặng / mổ sọ–tủy < 3 tháng, chảy máu đang hoạt động, TC < 100 G/L, INR > 1,7, heparin / DOAC liều điều trị gần đây, HA > 185/110 không hạ được, glucose < 2,7 mmol/L…)",o:[["Không có chống chỉ định","e1"],["Có chống chỉ định","s3"]]},
- e1:{end:1,lv:3,t:"Tiêu sợi huyết",info:["Alteplase 0,9 mg/kg (tối đa 90 mg): 10% tiêm TM 1 phút, phần còn lại truyền 60 phút; HOẶC tenecteplase 0,25 mg/kg (tối đa 25 mg) tiêm 1 lần. AHA/ASA 2025: tenecteplase ngang hàng alteplase trong 4,5 giờ; tiêu sợi huyết có chọn lọc tới 24 giờ theo CT perfusion/MRI.","Giữ HA < 180/105 trong 24 giờ; không dùng kháng tiểu cầu / kháng đông 24 giờ; theo dõi thần kinh sát.","Song song: CTA — tắc mạch lớn → chuyển lấy huyết khối ngay, không chờ đáp ứng tiêu sợi huyết."]},
+ s1:{t:"Đánh giá khẩn",info:["Glucose mao mạch; CT sọ không cản quang (± CTA mạch não) ngay; NIHSS.","Mục tiêu từ lúc vào viện đến tiêm thuốc ≤ 60 phút."],q:"CT có xuất huyết?",o:[["Có","e5"],["Không","s2"],["Chấm NIHSS","@nihss"]]},
+ s2:{q:"Có chống chỉ định tiêu sợi huyết? (xuất huyết nội sọ trước đây, đột quỵ / chấn thương sọ nặng / mổ sọ–tủy < 3 tháng, chảy máu đang hoạt động, TC < 100 G/L, INR > 1,7, heparin / DOAC liều điều trị gần đây, HA > 185/110 không hạ được, glucose < 2,7 mmol/L…)",o:[["Không có chống chỉ định","e1"],["Có chống chỉ định","s3"],["Tính liều tenecteplase","@tnk"]]},
+ e1:{end:1,lv:3,t:"Tiêu sợi huyết",info:["Alteplase 0,9 mg/kg (tối đa 90 mg): 10% tiêm TM 1 phút, phần còn lại truyền 60 phút; HOẶC tenecteplase 0,25 mg/kg (tối đa 25 mg) tiêm 1 lần — <a href=\"#/tnk\">tính liều theo cân nặng</a>. AHA/ASA 2025: tenecteplase ngang hàng alteplase trong 4,5 giờ; tiêu sợi huyết có chọn lọc tới 24 giờ theo CT perfusion/MRI.","Giữ HA < 180/105 trong 24 giờ; không dùng kháng tiểu cầu / kháng đông 24 giờ; theo dõi thần kinh sát.","Song song: CTA — tắc mạch lớn → chuyển lấy huyết khối ngay, không chờ đáp ứng tiêu sợi huyết."]},
  s3:{q:"Tắc mạch lớn (ICA, M1 / M2 đoạn gần, động mạch thân nền) trên CTA?",o:[["Có","e2"],["Không","e3"]]},
  s4:{t:"Khung giờ muộn",info:["CTA + CT tưới máu hoặc MRI."],q:"Tắc mạch lớn + vùng lõi nhồi máu không quá lớn / có bất xứng tưới máu?",o:[["Có","e2"],["Không","e3"]]},
  s5:{t:"Không rõ giờ khởi phát",info:["MRI: bất xứng DWI–FLAIR (DWI dương tính, FLAIR chưa thay đổi) → có thể cân nhắc tiêu sợi huyết theo phác đồ."],q:"Tắc mạch lớn + còn mô cứu được trên hình ảnh, trong 24 giờ?",o:[["Có","e2"],["Không","e3"]]},
@@ -4183,7 +4276,7 @@ bindSeg("md_unit",function(){calcChild()});bindSeg("md_sex",function(){calcChild
 ["bm_w","bm_h"].forEach(function(id){$(id).addEventListener('input',function(){calcBMI()});});
 bindSeg("ap_crunit",function(){calcAPACHE()});
 ["ap_temp","ap_map","ap_hr","ap_rr","ap_fio2","ap_pao2","ap_paco2","ap_ph","ap_na","ap_k","ap_cr","ap_hct","ap_wbc","ap_gcs","ap_age","ap_chronic","ap_arf"].forEach(function(id){var e=$(id);if(e){e.addEventListener('input',function(){calcAPACHE()});e.addEventListener('change',function(){calcAPACHE()});}});
-(function(){var M={vaso:calcVaso,fluids:calcFluids,cam:calcCAM,nihss:calcNIHSS,ich:calcICH,abcd2:calcABCD2,abg:calcABG,vent:calcVent,natri:calcNatri,fena:calcFENa,heart:calcHEART,qtc:calcQTc,gbs:calcGBS,bisap:calcBISAP,maddrey:calcMaddrey,padua:calcPadua,steroid:calcSteroid,nutric:calcNUTRIC,caprini:calcCaprini,psi:calcPSI,grace:calcGRACE,sgarbossa:calcSgarbossa,deltapco2:calcDeltaPCO2,enio:calcENIO,doac:calcDOAC,four:calcFOUR,kmg:calcKMg,dka:calcDKA,opioid:calcOpioid,nutri:calcNutri,crrt:calcCRRT,hfref:calcHFRef};Object.keys(M).forEach(function(k){var p=$("panel-"+k),f=M[k];if(!p)return;p.querySelectorAll("input,select").forEach(function(e){e.addEventListener("input",function(){f()});e.addEventListener("change",function(){f()});});p.querySelectorAll(".seg").forEach(function(sg){bindSeg(sg.id,function(){f()});});});window.addEventListener("load",function(){try{calcNIHSS();calcABCD2();calcNUTRIC();calcFOUR();calcCaprini();calcHEART();calcICH();calcBISAP();calcPadua();calcCAM();calcSOFA();calcQSOFA();calcNEWS2();calcGCS();calcRASS();calcCURB();calcWells();calcPERC();calcSPESI();calcRanson();calcCentor();calcCharlson();calcCFS();calcTIMI();calc4Ts();calcDIC();calcPLASMIC();calcBurch();calcCPIS();calcHuntHess();calcBODE();calcECOG();calcRockall();calcGOLD();calcGeneva();calcWellsDVT();calcAIMS65();calcLille();calcNFS();calcBarthel();calcBraden();calc4AT();calcSTOPBANG();calcSOFA2();calcMEWS();calcRumack();calcMELD3();calcHeartPath();calcOsmoGap();calcCIWA();calcASPECTS();calcSgarbossa();calcDeltaPCO2();calcENIO();}catch(e){}});})();
+(function(){var M={vaso:calcVaso,fluids:calcFluids,cam:calcCAM,nihss:calcNIHSS,ich:calcICH,abcd2:calcABCD2,abg:calcABG,vent:calcVent,natri:calcNatri,fena:calcFENa,heart:calcHEART,qtc:calcQTc,gbs:calcGBS,bisap:calcBISAP,maddrey:calcMaddrey,padua:calcPadua,steroid:calcSteroid,nutric:calcNUTRIC,caprini:calcCaprini,psi:calcPSI,grace:calcGRACE,sgarbossa:calcSgarbossa,deltapco2:calcDeltaPCO2,enio:calcENIO,visage:calcVISAGE,expres:calcExPreS,tnk:calcTNK,doac:calcDOAC,four:calcFOUR,kmg:calcKMg,dka:calcDKA,opioid:calcOpioid,nutri:calcNutri,crrt:calcCRRT,hfref:calcHFRef};Object.keys(M).forEach(function(k){var p=$("panel-"+k),f=M[k];if(!p)return;p.querySelectorAll("input,select").forEach(function(e){e.addEventListener("input",function(){f()});e.addEventListener("change",function(){f()});});p.querySelectorAll(".seg").forEach(function(sg){bindSeg(sg.id,function(){f()});});});window.addEventListener("load",function(){try{calcNIHSS();calcABCD2();calcNUTRIC();calcFOUR();calcCaprini();calcHEART();calcICH();calcBISAP();calcPadua();calcCAM();calcSOFA();calcQSOFA();calcNEWS2();calcGCS();calcRASS();calcCURB();calcWells();calcPERC();calcSPESI();calcRanson();calcCentor();calcCharlson();calcCFS();calcTIMI();calc4Ts();calcDIC();calcPLASMIC();calcBurch();calcCPIS();calcHuntHess();calcBODE();calcECOG();calcRockall();calcGOLD();calcGeneva();calcWellsDVT();calcAIMS65();calcLille();calcNFS();calcBarthel();calcBraden();calc4AT();calcSTOPBANG();calcSOFA2();calcMEWS();calcRumack();calcMELD3();calcHeartPath();calcOsmoGap();calcCIWA();calcASPECTS();calcSgarbossa();calcDeltaPCO2();calcENIO();calcVISAGE();}catch(e){}});})();
 /* Bảng rộng chỉ cuộn ngang bên trong khung của nó — không kéo cả trang */
 function wrapTables(root){(root||document).querySelectorAll('table.mini').forEach(function(t){if(t.parentElement&&t.parentElement.classList.contains('tblwrap'))return;var w=document.createElement('div');w.className='tblwrap';t.parentNode.insertBefore(w,t);w.appendChild(t);});}
 wrapTables($("detailView"));
