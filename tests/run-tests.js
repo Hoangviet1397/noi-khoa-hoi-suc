@@ -770,9 +770,37 @@ console.log("Hồi quy v2.7.0 wizard kháng sinh: đi hết 5 bước, sửa gi�
     const s = SRC[id];
     ok(Array.isArray(s) && s.length > 0, "Công cụ " + id + " chưa có nguồn bấm được (SOURCES)");
     (s || []).forEach(x => ok(Array.isArray(x) && x[0] && /^https?:\/\/\S+$/.test(x[1]), id + ": nguồn sai định dạng: " + JSON.stringify(x)));
+    (s || []).forEach(x => ok(!/pubmed\.ncbi\.nlm\.nih\.gov\/\?term=|[?&](q|term|query)=/.test(x[1] || ""), id + ": nguồn phải trỏ thẳng bài/nhãn, không dùng trang tìm kiếm: " + x[1]));
     if (s) n++;
   });
   console.log("Nguồn bấm được v2.10.0: " + n + "/" + (toolIds.size - BOOK_ONLY.size) + " công cụ (ngoại lệ sách: " + (BOOK_ONLY.size - 1) + " phác đồ ngộ độc)");
+}
+
+// v2.10.0 — Link "Nhãn FDA (DailyMed)" trong Sổ tay thuốc phải tìm bằng tên Mỹ đã kiểm chứng; thuốc không lưu hành tại Mỹ không được trỏ vào trang tìm rỗng.
+{
+  const cD = {}; vm.createContext(cD);
+  const a = html.indexOf("var DM_Q="), b = html.indexOf("\n", html.indexOf("function drugSrcLine"));
+  ok(a > 0 && b > a, "Thiếu bảng DM_Q / drugSrcLine");
+  vm.runInContext(html.slice(a, b), cD);
+  const Q = vm.runInContext("DM_Q", cD), f = vm.runInContext("drugSrcLine", cD);
+  Object.keys(Q).forEach(k => ok(DRUGDB.some(d => d.g === k), "DM_Q: tên không khớp hoạt chất nào: " + k));
+  let nUS = 0, nNo = 0;
+  DRUGDB.forEach(d => {
+    const h = f(d.g), q = Object.prototype.hasOwnProperty.call(Q, d.g) ? Q[d.g] : d.g;
+    if (q) { nUS++; ok(h.includes("query=" + encodeURIComponent(q) + "&"), d.g + ": link DailyMed phải dùng truy vấn " + q); }
+    else { nNo++; ok(!/<a /.test(h) && /không lưu hành tại Mỹ/.test(h), d.g + ": thuốc ngoài Mỹ không được có link tìm rỗng"); }
+  });
+  ok(f("Adrenaline (epinephrine)").includes("query=Adrenalin&"), "Adrenaline → Adrenalin");
+  ok(f("Paracetamol (acetaminophen)").includes("query=Ofirmev&"), "Paracetamol TM → Ofirmev");
+  ok(!/<a /.test(f("Urapidil")), "Urapidil không có nhãn FDA");
+  console.log("Link nhãn FDA: " + nUS + " thuốc có truy vấn DailyMed, " + nNo + " thuốc ghi rõ không lưu hành tại Mỹ");
+}
+
+// v2.10.0 — Màn chọn chuyên ngành không được ghi cứng số công cụ cũ (trước đây ghi 132).
+{
+  const m = html.match(/<span id="onbN">(\d+)<\/span>/);
+  ok(!!m && +m[1] === toolIds.size, "Màn chọn chuyên ngành: số công cụ phải bằng " + toolIds.size + " (đang ghi " + (m && m[1]) + ")");
+  ok(html.includes('oN.textContent=TOOLS.length'), "Màn chọn chuyên ngành phải tự cập nhật số công cụ");
 }
 
 console.log(fail ? `\n❌ ${fail} lỗi, ${pass} đạt` : `\n✅ Tất cả ${pass} kiểm tra đều đạt`);
