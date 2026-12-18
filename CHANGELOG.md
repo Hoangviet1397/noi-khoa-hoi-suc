@@ -6,7 +6,7 @@ rồi cập nhật file này. (Lưu ý: từ v2.5.0 app đã bỏ chế độ of
 
 ## v2.11.1 — 18/12/2026 — Văn phong chuyên ngành, biểu tượng mới
 
-- Văn phong chuyên ngành toàn app: hạ huyết áp (thay tụt huyết áp / tụt HA), rút / đặt / đặt lại ống nội khí quản, người cao tuổi, đại tiện, phù chi dưới, hoá chất bảo vệ thực vật, nuôi dưỡng qua ống thông dạ dày; bỏ cách xưng “bạn” và lối nói “đừng…”. Từ khoá tìm kiếm vẫn nhận cách gõ thường (tut huyet ap, rut ong…).
+- Văn phong chuyên ngành toàn app: hạ huyết áp (thống nhất thuật ngữ), rút / đặt / đặt lại ống nội khí quản, người cao tuổi, đại tiện, phù chi dưới, hoá chất bảo vệ thực vật, nuôi dưỡng qua ống thông dạ dày; bỏ cách xưng “bạn” và lối nói “đừng…”. Từ khoá tìm kiếm vẫn nhận cách gõ thường (tut huyet ap, rut ong…).
 - Giao diện hiện đại hơn: biểu tượng nét (SVG) thay emoji ở thanh dưới và thanh đầu, tab đang mở có nền dạng viên thuốc; thẻ công cụ nổi nhẹ khi rê chuột; số liệu kết quả thẳng cột; thanh lọc nhóm mờ dần ở mép phải để báo còn cuộn được.
 
 ## v2.11.0 — 18/12/2026 — Tìm kiếm cho ca trực, quy trình kiểm thử tự động
