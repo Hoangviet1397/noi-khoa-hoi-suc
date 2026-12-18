@@ -3,7 +3,27 @@
 Thang điểm, máy tính lâm sàng, liều thuốc ICU, kháng sinh và phác đồ cấp cứu cho bác sĩ nội khoa và hồi sức — nay có hồ sơ ca zero-data, 5 khóa an toàn chặn thật, tìm theo hội chứng, cây kiến thức toàn bộ và module chống độc Việt Nam.
 
 **Mở app:** https://hoangviet1397.github.io/noi-khoa-hoi-suc/ — thêm vào màn hình chính để mở nhanh như app (cần mạng).
-**Phiên bản hiện tại:** v2.10.0 (15/12/2026) — xem [CHANGELOG.md](CHANGELOG.md).
+**Phiên bản hiện tại:** v2.11.0 (18/12/2026) — xem [CHANGELOG.md](CHANGELOG.md).
+
+## Có gì mới ở v2.11.0
+
+- Tìm kiếm nhanh hơn khi trực: gõ là kết quả hiện ngay dưới ô tìm (khung hướng dẫn, chuyên ngành, mục gần đây tự ẩn khi đang tìm); phần khớp từ khoá được tô đậm trong tên công cụ.
+- Gõ sai chính tả vẫn ra: “sepssi”, “vancomycn”, “tenectplase”… app tự hiện kết quả cho từ gần đúng nhất (sepsis, vancomycin, tenecteplase) kèm dòng báo rõ “bạn gõ …”.
+- Nút 🔍 trên thanh đầu: về ô tìm từ bất kỳ trang nào. Máy tính: phím / hoặc Ctrl+K (⌘K) mở ô tìm, ↓ ↑ đi giữa kết quả, Enter mở.
+- Ô tìm chỉ còn một nút xoá (trước đây có hai nút ✕ chồng nhau trên Chrome / Android); chữ gợi ý ngắn gọn không bị cắt trên điện thoại.
+- Viền nổi rõ khi dùng bàn phím; tôn trọng cài đặt “giảm chuyển động” của máy; thanh đầu gọn hơn trên điện thoại nhỏ.
+- Sửa 2 link bản tin Annals ra trang không tồn tại (doxycycline thai kỳ, long COVID RECOVER) — nay trỏ đúng DOI bài gốc đã đối chiếu số liệu.
+- Quy trình kiểm thử tự động (GitHub Actions): mỗi lần đẩy code chạy kiểm tra logic + mở cả 180 công cụ trên điện thoại ảo (sáng/tối) + kiểm tìm kiếm; kiểm tra link nguồn hằng tuần (DOI, PubMed, nhãn FDA của 249 thuốc); sẵn sàng xuất bản Pages chỉ khi kiểm thử đạt.
+
+### Quy trình kiểm thử (pipeline)
+
+| Workflow | Khi nào chạy | Làm gì |
+|---|---|---|
+| `.github/workflows/ci.yml` — Kiểm thử | mỗi lần đẩy code, mỗi Pull Request | `tests/run-tests.js` (logic, liều, dữ liệu) + `tests/ui-smoke.js` (180 công cụ trên 375×667, sáng/tối, tìm kiếm); lưu ảnh chụp màn hình trong Artifacts |
+| `.github/workflows/links.yml` — Kiểm tra link nguồn | thứ Hai hằng tuần, khi sửa index.html | DOI (doi.org), PubMed (E-utilities), nhãn FDA DailyMed của Sổ tay thuốc, link web; báo cáo trong Summary |
+| `.github/workflows/pages.yml` — Xuất bản | đẩy lên main | chạy kiểm thử rồi mới xuất bản; chỉ có hiệu lực khi Settings → Pages → Source = **GitHub Actions** (đang để "Deploy from a branch" thì tự bỏ qua) |
+
+Chạy trên máy: `npm test`, `npm run test:ui` (cần `npm install` + `npx playwright install chromium`), `npm run check:links`.
 
 ## Có gì mới ở v2.10.0
 

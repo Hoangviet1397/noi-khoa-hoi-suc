@@ -9,7 +9,14 @@
 // Không lưu dữ liệu nào ngoài localStorage của trình duyệt tạm.
 const path = require("path");
 let chromium;
-try { ({ chromium } = require("playwright")); } catch (e) { console.log("Bỏ qua: chưa cài Playwright (npm i -D playwright)."); process.exit(0); }
+try { ({ chromium } = require("playwright")); } catch (e) {
+  // Trên CI (REQUIRE_PLAYWRIGHT=1) thiếu Playwright là LỖI, không được lặng lẽ bỏ qua.
+  if (process.env.REQUIRE_PLAYWRIGHT) { console.log("❌ Thiếu Playwright trên CI"); process.exit(1); }
+  console.log("Bỏ qua: chưa cài Playwright (npm i -D playwright)."); process.exit(0);
+}
+const fs = require("fs");
+const SHOTS = process.env.SCREENSHOT_DIR || ""; // CI: lưu ảnh chụp màn hình để xem lại trong Actions artifacts
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const url = "file://" + path.join(__dirname, "..", "index.html");
 (async () => {
   const b = await chromium.launch();
@@ -49,6 +56,31 @@ const url = "file://" + path.join(__dirname, "..", "index.html");
       }
       await p.evaluate(() => { location.hash = "#/khong-co-trang"; }); await p.waitForTimeout(150);
       ok((await p.inputValue("#searchInput")) === "khong co trang", "Đường dẫn lạ phải được đưa vào ô tìm");
+    }
+    // v2.11.0 — tìm kiếm: kết quả lên ngay dưới ô tìm, gợi ý khi gõ sai, nút 🔍 ở mọi trang
+    await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(150);
+    for (const [q, want] of [["sofa", "sofa"], ["soc nhiem trung", "px_sepsis"], ["sepssi", "ck_sepsis"], ["vancomycn", null], ["tenectplase", "tnk"]]) {
+      await p.fill("#searchInput", q); await p.waitForTimeout(120);
+      const r = await p.evaluate(() => {
+        const vis = e => e && e.offsetParent !== null;
+        const first = document.querySelector("#toolGrid [data-open]"), dh = document.querySelector("#drugHits");
+        const top = Math.min((first && vis(first)) ? first.getBoundingClientRect().top : 9999, vis(dh) ? dh.getBoundingClientRect().top : 9999);
+        const ids = [...document.querySelectorAll("#toolGrid [data-open]")].map(x => x.dataset.open);
+        return { top, ids, tip: vis(document.getElementById("tipCard")), did: vis(document.getElementById("didYou")), drug: vis(dh), h: innerHeight };
+      });
+      ok(r.top < r.h * 0.75, `[${scheme}] tìm "${q}": kết quả đầu tiên phải nằm trong màn hình đầu (top=${Math.round(r.top)})`);
+      ok(!r.tip, `[${scheme}] tìm "${q}": khung hướng dẫn phải ẩn khi đang tìm`);
+      if (want) ok(r.ids.includes(want), `[${scheme}] tìm "${q}" phải ra ${want}, nhận ${r.ids.slice(0, 5)}`);
+      else ok(r.ids.length || r.drug, `[${scheme}] tìm "${q}" phải có kết quả (thuốc hoặc công cụ)`);
+      if (/sepssi|tenectplase|vancomycn/.test(q)) ok(r.did, `[${scheme}] gõ sai "${q}" phải hiện gợi ý`);
+      if (SHOTS) await p.screenshot({ path: `${SHOTS}/tim-${scheme}-${q.replace(/\W+/g, "_")}.png` });
+    }
+    await p.fill("#searchInput", ""); await p.waitForTimeout(80);
+    await p.evaluate(() => { location.hash = "#/sofa"; }); await p.waitForTimeout(150);
+    await p.click("#findBtn"); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => document.activeElement && document.activeElement.id === "searchInput" && !document.querySelector("#panel-sofa:not([hidden])")?.offsetParent), `[${scheme}] nút 🔍 trên thanh đầu phải đưa về ô tìm từ mọi trang`);
+    if (SHOTS) {
+      for (const h of ["#/", "#/sofa", "#/tnk", "#/px_sepsis", "#/drugbook"]) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(200); await p.screenshot({ path: `${SHOTS}/${scheme}-${h.replace(/\W+/g, "_").replace(/^_+|_+$/g, "") || "trang-chu"}.png` }); }
     }
     console.log(`Giao diện [${scheme}]: ${ids.length} công cụ`);
     await ctx.close();

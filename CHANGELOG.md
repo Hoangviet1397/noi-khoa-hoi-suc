@@ -4,6 +4,16 @@ Số phiên bản và nội dung này cũng hiển thị trong app (chân trang 
 Khi phát hành bản mới: sửa `APP_VERSION`, `APP_DATE` và thêm mục vào `CHANGELOG` ở đầu phần script trong `index.html`
 rồi cập nhật file này. (Lưu ý: từ v2.5.0 app đã bỏ chế độ offline — không còn service worker.)
 
+## v2.11.0 — 18/12/2026 — Tìm kiếm cho ca trực, quy trình kiểm thử tự động
+
+- Tìm kiếm nhanh hơn khi trực: gõ là kết quả hiện ngay dưới ô tìm (khung hướng dẫn, chuyên ngành, mục gần đây tự ẩn khi đang tìm); phần khớp từ khoá được tô đậm trong tên công cụ.
+- Gõ sai chính tả vẫn ra: “sepssi”, “vancomycn”, “tenectplase”… app tự hiện kết quả cho từ gần đúng nhất (sepsis, vancomycin, tenecteplase) kèm dòng báo rõ “bạn gõ …”.
+- Nút 🔍 trên thanh đầu: về ô tìm từ bất kỳ trang nào. Máy tính: phím / hoặc Ctrl+K (⌘K) mở ô tìm, ↓ ↑ đi giữa kết quả, Enter mở.
+- Ô tìm chỉ còn một nút xoá (trước đây có hai nút ✕ chồng nhau trên Chrome / Android); chữ gợi ý ngắn gọn không bị cắt trên điện thoại.
+- Viền nổi rõ khi dùng bàn phím; tôn trọng cài đặt “giảm chuyển động” của máy; thanh đầu gọn hơn trên điện thoại nhỏ.
+- Sửa 2 link bản tin Annals ra trang không tồn tại (doxycycline thai kỳ, long COVID RECOVER) — nay trỏ đúng DOI bài gốc đã đối chiếu số liệu.
+- Quy trình kiểm thử tự động (GitHub Actions): mỗi lần đẩy code chạy kiểm tra logic + mở cả 180 công cụ trên điện thoại ảo (sáng/tối) + kiểm tìm kiếm; kiểm tra link nguồn hằng tuần (DOI, PubMed, nhãn FDA của 249 thuốc); sẵn sàng xuất bản Pages chỉ khi kiểm thử đạt.
+
 ## v2.10.0 — 15/12/2026 — VISAGE, ExPreS, Tenecteplase; bản tin 15/12; nguồn bấm được; kiểm thử giao diện
 
 - Công cụ mới — VISAGE: dự đoán rút ống thành công ở bệnh nhân tổn thương não (tuổi < 40, nhìn theo, nỗ lực nuốt, GCS > 10; ≥ 3 điểm ~ 90% thành công; AUC 0,75) — Asehnoune, Anesthesiology 2017.

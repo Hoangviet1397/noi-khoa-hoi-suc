@@ -630,7 +630,9 @@ ok(/store\("nkhs_opengrp"\)/.test(html), "Trang chủ v2.7.6: nhớ nhóm mở t
 ok(/"nkhs_seen_ver","nkhs_opengrp"\]\.forEach/.test(html), "Xóa dữ liệu đã lưu phải xóa cả nkhs_opengrp");
 console.log("Hồi quy v2.7.6 Trang chủ: nhóm gấp lại");
 // Phiên bản v2.7.9
-ok(html.includes('APP_VERSION="2.10.0"'), "APP_VERSION phải là 2.10.0");
+ok(html.includes('APP_VERSION="2.11.0"'), "APP_VERSION phải là 2.11.0");
+ok(/\["2\.11\.0","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.11.0");
+ok(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8").includes('"version": "2.11.0"'), "package.json phải cùng phiên bản 2.11.0");
 ok(/\["2\.10\.0","15\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.10.0");
 // v2.8.0: 13 phác đồ ngộ độc mới
 ["px_metformin","px_benzo","px_corrosive","px_theo","px_lithium","px_valproate","px_bee","px_inh","px_glyphosate","px_ironlead","px_hydrocarbon","px_su","px_rare"].forEach(id => {
@@ -801,6 +803,33 @@ console.log("Hồi quy v2.7.0 wizard kháng sinh: đi hết 5 bước, sửa gi�
   const m = html.match(/<span id="onbN">(\d+)<\/span>/);
   ok(!!m && +m[1] === toolIds.size, "Màn chọn chuyên ngành: số công cụ phải bằng " + toolIds.size + " (đang ghi " + (m && m[1]) + ")");
   ok(html.includes('oN.textContent=TOOLS.length'), "Màn chọn chuyên ngành phải tự cập nhật số công cụ");
+}
+
+// v2.11.0 — Tìm kiếm: tô đậm phần khớp (không dấu), gợi ý khi gõ sai chính tả
+{
+  const cT = {}; vm.createContext(cT);
+  const nm = html.match(/function norm\(s\)\{[^\n]*\}/)[0];
+  const ta = html.indexOf("var TOOLS=["), tb = html.indexOf("\n];", ta) + 3;
+  const da = html.indexOf("var DRUGDB=["), db = html.indexOf("DRUGDB.forEach(function(d){d.h=");
+  const ha = html.indexOf("/* v2.11.0: tô đậm"), hb = html.indexOf("function toolCard(t){");
+  vm.runInContext(nm + "\n" + html.slice(ta, tb) + "\n" + html.slice(da, db) + "\n" + html.slice(ha, hb), cT);
+  const run = s => vm.runInContext(s, cT);
+  run('hlToks=["soc","nhiem"]');
+  ok(run('hlName("Sốc nhiễm trùng")') === "<mark>Sốc</mark> <mark>nhiễm</mark> trùng", "Tô đậm phải khớp không dấu: " + run('hlName("Sốc nhiễm trùng")'));
+  run('hlToks=["sofa"]');
+  ok(run('hlName("qSOFA")') === "q<mark>SOFA</mark>", "Tô đậm giữ nguyên chữ hoa");
+  ok(run('hlName("A <b> & B")') === "A <b> & B", "Tên có ký tự HTML không được chèn thẻ");
+  run('hlToks=[]'); ok(run('hlName("SOFA")') === "SOFA", "Không tìm thì không tô");
+  ok(run('editDist("sepssi","sepsis")') === 1, "Đảo 2 ký tự = 1 lỗi");
+  ok(run('editDist("vancomycn","vancomycin")') === 1, "Thiếu 1 ký tự = 1 lỗi");
+  for (const [typo, want] of [["sepssi", "sepsis"], ["vancomycn", "vancomycin"], ["tenectplase", "tenecteplase"], ["noradrenalin", null]]) {
+    const got = run('suggestQuery(' + JSON.stringify([typo]) + ')');
+    if (want) ok(got === want, `Gõ "${typo}" phải gợi ý "${want}", nhận "${got}"`);
+  }
+  ok(run('suggestQuery(["sofa"])') === null, "Từ đúng không được gợi ý đổi");
+  ok(run('suggestQuery(["abc"])') === null, "Từ ngắn < 4 ký tự không đoán");
+  ok(run('suggestQuery(["xqzwvy"])') === null, "Từ vô nghĩa không được đoán bừa");
+  console.log("Tìm kiếm v2.11.0: tô đậm không dấu + gợi ý chính tả");
 }
 
 console.log(fail ? `\n❌ ${fail} lỗi, ${pass} đạt` : `\n✅ Tất cả ${pass} kiểm tra đều đạt`);

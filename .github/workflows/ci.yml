@@ -1,0 +1,55 @@
+# Kiểm thử tự động mỗi lần đẩy code / mở Pull Request.
+# Chặn lỗi trước khi lên main (GitHub Pages tự xuất bản từ main).
+name: Kiểm thử
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  logic:
+    name: Logic & dữ liệu y khoa
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm tra HTML/JS (không cần cài gì)
+        run: node tests/run-tests.js
+
+  ui:
+    name: Giao diện điện thoại (sáng + tối)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cài Playwright + Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Mở 180 công cụ trên màn hình 375×667, kiểm tìm kiếm
+        env:
+          REQUIRE_PLAYWRIGHT: "1"
+          SCREENSHOT_DIR: test-results/screenshots
+        run: node tests/ui-smoke.js
+      - name: Lưu ảnh chụp màn hình
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-chup-giao-dien
+          path: test-results/screenshots
+          retention-days: 14
