@@ -634,9 +634,10 @@ ok(/store\("nkhs_opengrp"\)/.test(html), "Trang chủ v2.7.6: nhớ nhóm mở t
 ok(/"nkhs_seen_ver","nkhs_opengrp"\]\.forEach/.test(html), "Xóa dữ liệu đã lưu phải xóa cả nkhs_opengrp");
 console.log("Hồi quy v2.7.6 Trang chủ: nhóm gấp lại");
 // Phiên bản v2.7.9
-ok(html.includes('APP_VERSION="2.11.0"'), "APP_VERSION phải là 2.11.0");
+ok(html.includes('APP_VERSION="2.11.1"'), "APP_VERSION phải là 2.11.1");
+ok(/\["2\.11\.1","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.11.1");
 ok(/\["2\.11\.0","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.11.0");
-ok(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8").includes('"version": "2.11.0"'), "package.json phải cùng phiên bản 2.11.0");
+ok(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8").includes('"version": "2.11.1"'), "package.json phải cùng phiên bản 2.11.1");
 ok(/\["2\.10\.0","15\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.10.0");
 // v2.8.0: 13 phác đồ ngộ độc mới
 ["px_metformin","px_benzo","px_corrosive","px_theo","px_lithium","px_valproate","px_bee","px_inh","px_glyphosate","px_ironlead","px_hydrocarbon","px_su","px_rare"].forEach(id => {
@@ -834,6 +835,17 @@ console.log("Hồi quy v2.7.0 wizard kháng sinh: đi hết 5 bước, sửa gi�
   ok(run('suggestQuery(["abc"])') === null, "Từ ngắn < 4 ký tự không đoán");
   ok(run('suggestQuery(["xqzwvy"])') === null, "Từ vô nghĩa không được đoán bừa");
   console.log("Tìm kiếm v2.11.0: tô đậm không dấu + gợi ý chính tả");
+}
+
+// v2.11.1 — Văn phong chuyên ngành: không dùng văn nói trong nội dung hiển thị (từ khoá tìm kiếm kw vẫn giữ cách gõ thường)
+{
+  const shown = html.replace(/kw:"[^"]*"/g, "");
+  const BAN = [["tụt huyết áp", "hạ huyết áp"], ["tụt HA", "hạ HA"], ["người già", "người cao tuổi"], ["phù chân", "phù chi dưới"], ["thuốc trừ sâu", "hoá chất bảo vệ thực vật"], ["đi ngoài", "đại tiện"], ["đừng ", "không "], ["Bạn là bác sĩ", "Chọn chuyên ngành"]];
+  BAN.forEach(([w, ok2]) => { const n = shown.split(w).length - 1 + shown.split(w[0].toUpperCase() + w.slice(1)).length - 1; ok(n === 0, `Văn nói "${w}" còn ${n} chỗ — dùng "${ok2}"`); });
+  const bare = (shown.match(/(?:rút|đặt) ống(?! nội khí quản| NKQ| thông| dẫn lưu| T\b)/g) || []).length;
+  ok(bare === 0, `"rút/đặt ống" phải ghi rõ "ống nội khí quản" (còn ${bare})`);
+  ok(/kw:"[^"]*rut ong/.test(html), "Từ khoá tìm kiếm vẫn phải nhận cách gõ thường (rut ong)");
+  console.log("Văn phong chuyên ngành: " + BAN.length + " cụm văn nói bị chặn");
 }
 
 console.log(fail ? `\n❌ ${fail} lỗi, ${pass} đạt` : `\n✅ Tất cả ${pass} kiểm tra đều đạt`);

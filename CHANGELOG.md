@@ -4,6 +4,11 @@ Số phiên bản và nội dung này cũng hiển thị trong app (chân trang 
 Khi phát hành bản mới: sửa `APP_VERSION`, `APP_DATE` và thêm mục vào `CHANGELOG` ở đầu phần script trong `index.html`
 rồi cập nhật file này. (Lưu ý: từ v2.5.0 app đã bỏ chế độ offline — không còn service worker.)
 
+## v2.11.1 — 18/12/2026 — Văn phong chuyên ngành, biểu tượng mới
+
+- Văn phong chuyên ngành toàn app: hạ huyết áp (thay tụt huyết áp / tụt HA), rút / đặt / đặt lại ống nội khí quản, người cao tuổi, đại tiện, phù chi dưới, hoá chất bảo vệ thực vật, nuôi dưỡng qua ống thông dạ dày; bỏ cách xưng “bạn” và lối nói “đừng…”. Từ khoá tìm kiếm vẫn nhận cách gõ thường (tut huyet ap, rut ong…).
+- Giao diện hiện đại hơn: biểu tượng nét (SVG) thay emoji ở thanh dưới và thanh đầu, tab đang mở có nền dạng viên thuốc; thẻ công cụ nổi nhẹ khi rê chuột; số liệu kết quả thẳng cột; thanh lọc nhóm mờ dần ở mép phải để báo còn cuộn được.
+
 ## v2.11.0 — 18/12/2026 — Tìm kiếm cho ca trực, quy trình kiểm thử tự động
 
 - Tìm kiếm nhanh hơn khi trực: gõ là kết quả hiện ngay dưới ô tìm (khung hướng dẫn, chuyên ngành, mục gần đây tự ẩn khi đang tìm); phần khớp từ khoá được tô đậm trong tên công cụ.
