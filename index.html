@@ -1782,7 +1782,10 @@ var lastTouchEnd=0;document.addEventListener('touchend',function(e){var now=Date
 document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault();},{passive:false});
 /* Link ngoài (DailyMed, Đọc bản gốc, GitHub, góp ý…): iOS nuốt target="_blank" khi mở app từ icon màn hình chính (standalone/WebView) nên bấm không mở gì. Chặn mặc định rồi mở chủ động: thử mở tab mới, nếu bị chặn thì chuyển hẳn tab hiện tại sang link đó. Chỉ áp dụng link http(s) ngoài; điều hướng nội bộ (#/…) không bị ảnh hưởng. */
 function openExtLink(url){var w=null;try{w=window.open(url,'_blank','noopener');}catch(e){w=null;}if(!w){location.href=url;}}
+/* Khi app chạy trong khung nhúng (bản xem trước trong Claude, iframe): KHÔNG chặn — để link target=_blank thường cho khung cha mở ra ngoài. Ở khung nhúng window.open thường bị chặn và location.href sang trang ngoài bị cấm, nên tự mở sẽ thành bấm không ăn. */
+function inFrame(){try{return window.self!==window.top;}catch(e){return true;}}
 function onExtLinkClick(e){
+  if(inFrame())return false;
   if(!e||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||(typeof e.button==='number'&&e.button!==0))return false;
   var t=e.target;if(!t||!t.closest)return false;
   var a=t.closest('a[target="_blank"]');if(!a)return false;

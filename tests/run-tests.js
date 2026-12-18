@@ -177,6 +177,11 @@ ok(html.includes("dailymed/search.cfm?query=") && html.includes("&searchdb=all")
 const extAnchors = [...html.matchAll(/<a[^>]*target="_blank"[^>]*>/g)];
 ok(extAnchors.length === 7, "Còn đủ 7 link ngoài target=_blank (DailyMed, Đọc bản gốc, nguồn guideline, GitHub, góp ý), nhận: " + extAnchors.length);
 ok(extAnchors.every(m => m[0].includes('rel="noopener"')), "Mọi link ngoài target=_blank đều giữ rel=noopener");
+// v2.10.0: trong khung nhúng (bản xem trước artifact) không chặn link — để khung cha mở link target=_blank ra ngoài
+ctxL.window.self = {}; ctxL.window.top = {}; ctxL.location.href = ""; ctxL._opened = null;
+ctxL.window.open = function (u) { ctxL._opened = [u]; return {}; };
+ok(ctxL.onExtLinkClick(fakeClick(fakeAnchor(DAILYMED, true))) === false && !ctxL._opened && ctxL.location.href === "", "Trong iframe: link ngoài phải để trình duyệt / khung cha xử lý mặc định (không window.open, không đổi location)");
+ctxL.window.self = ctxL.window.top = undefined;
 console.log("Hồi quy link ngoài: mở được ở chế độ standalone (window.open + fallback location.href), không vỡ điều hướng nội bộ");
 
 // 8) v2.6.1 hồi quy cây hỏi nguy cơ MRSA/ESBL (thay 2 checklist v2.6.0)
