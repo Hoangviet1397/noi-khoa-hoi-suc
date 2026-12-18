@@ -611,6 +611,7 @@ body.searching #tipCard,body.searching #specRow,body.searching #recentWrap{displ
 @media (max-width:400px){.topbar{gap:8px}.topbar .iconbtn{width:38px;height:38px;min-height:38px;font-size:16px}}
 
 /* ===== v2.12.0 — Danh bạ bệnh viện ===== */
+.qtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}.qt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer;box-shadow:var(--shadow);min-width:0}.qt b{font-size:14px;line-height:1.2}.qt small{font-size:11.5px;color:var(--muted);line-height:1.25;overflow-wrap:anywhere}.qt .qi{font-size:20px;line-height:1;margin-bottom:4px}.qt.er{border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 7%,var(--surface))}.qt:active{transform:scale(.98)}
 .dbrow{padding:10px 0;border-bottom:1px solid var(--line)}.dbrow>div{margin:2px 0}.dbtag{display:inline-block;font-size:.75em;padding:1px 6px;border-radius:6px;background:var(--surface2);color:var(--muted);margin-right:4px}.dbtag.er{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);font-weight:600}.dbtel{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.dbgrp{margin:16px 0 4px}.dbq{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;margin:6px 0}
 /* ===== v2.11.1 — Giao diện hiện đại: biểu tượng nét (SVG) thay emoji, thanh dưới dạng viên thuốc, số liệu thẳng cột ===== */
 .svgi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -635,6 +636,7 @@ body.searching #tipCard,body.searching #specRow,body.searching #recentWrap{displ
   <button type="button" class="mark" id="brandBtn" aria-label="Về trang chủ">✚</button>
   <div class="titles" id="brandTitle"><div class="t1">Nội khoa &amp; Hồi sức</div><div class="t2" id="topSub">91 công cụ • 41 phác đồ • Thang điểm • Liều kháng sinh</div></div>
   <button type="button" class="iconbtn find" id="findBtn" aria-label="Tìm công cụ (phím / hoặc Ctrl+K)" title="Tìm (/ hoặc Ctrl+K)"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></button>
+  <button type="button" class="iconbtn" id="dbBtn" aria-label="Danh bạ bệnh viện — số cấp cứu" title="Danh bạ cấp cứu" onclick="openTool('danhba')"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 6.5 6.5l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg></button>
   <button type="button" class="iconbtn" id="helpBtn" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.3-2.5 4"/><path d="M12 17.2h.01"/></svg></button>
   <button type="button" class="iconbtn" id="themeBtn" aria-label="Đổi giao diện sáng / tối" title="Giao diện: tự động"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
 </header>
@@ -674,13 +676,19 @@ body.searching #tipCard,body.searching #specRow,body.searching #recentWrap{displ
         <div class="chiprow catbar" id="catBar" role="tablist" aria-label="Lọc theo nhóm"></div>
       </div>
 
+      <div class="quickrow qtiles" id="quickRow" aria-label="Lối tắt">
+        <button type="button" class="qt er" onclick="openTool('danhba')"><span class="qi" aria-hidden="true">📞</span><b>Danh bạ cấp cứu</b><small>Số bệnh viện, bấm gọi</small></button>
+        <a class="qt" href="tel:0869587705"><span class="qi" aria-hidden="true">☎️</span><b>Gọi Chống độc</b><small>Bạch Mai · 0869 587 705</small></a>
+        <button type="button" class="qt" onclick="openTool('feed')"><span class="qi" aria-hidden="true">📰</span><b>Bản tin</b><small>Nghiên cứu mới</small></button>
+      </div>
+
       <div class="tipcard" id="tipCard" style="display:none">
         <b>👋 Cách dùng nhanh</b>
         <ol>
           <li><b>Tìm:</b> gõ tên công cụ, bệnh hoặc thuốc vào ô trên (không dấu cũng được) — vd <i>sofa</i>, <i>soc nhiem trung</i>, <i>tazocin</i>.</li>
           <li><b>Hồ sơ ca</b> (dòng 🗂️ trên cùng): nhập cân nặng, CrCl, dị ứng một lần — vận mạch, DKA, kháng sinh tự điền.</li>
           <li>Chạm <b>☆</b> để ghim công cụ hay dùng lên đầu trang chủ.</li>
-          <li><b>Thanh dưới:</b> Phác đồ dạng cây · Kháng sinh · Bản tin · Cài đặt. Nút <b>?</b> (Hướng dẫn) góc trên mở lại hướng dẫn.</li>
+          <li><b>Lối tắt</b> đầu trang và nút 📞 góc trên: Danh bạ cấp cứu, gọi Trung tâm Chống độc. <b>Thanh dưới:</b> Phác đồ dạng cây · Kháng sinh · Bản tin · Cài đặt. Nút <b>?</b> (Hướng dẫn) góc trên mở lại hướng dẫn.</li>
         </ol>
         <div class="tiprow"><button type="button" class="tipok" id="tipOk">Đã hiểu</button><button type="button" class="tipmore" id="tipMore">Xem hướng dẫn đầy đủ</button></div>
       </div>
@@ -826,8 +834,9 @@ body.searching #tipCard,body.searching #specRow,body.searching #recentWrap{displ
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"d");}
 function $(id){return document.getElementById(id);}
 /* ===== PHIÊN BẢN: chỉ sửa ở đây khi phát hành (service worker tự lấy số này đặt tên bộ nhớ đệm) ===== */
-var APP_VERSION="2.12.0",APP_DATE="18/12/2026",APP_REPO="Hoangviet1397/noi-khoa-hoi-suc",APP_URL="https://hoangviet1397.github.io/noi-khoa-hoi-suc/";
+var APP_VERSION="2.12.1",APP_DATE="18/12/2026",APP_REPO="Hoangviet1397/noi-khoa-hoi-suc",APP_URL="https://hoangviet1397.github.io/noi-khoa-hoi-suc/";
 var CHANGELOG=[
+["2.12.1","18/12/2026",["Lối tắt dễ vào: nút 📞 Danh bạ cấp cứu trên thanh đầu (mở được từ mọi màn hình); hàng lối tắt đầu trang chủ — Danh bạ cấp cứu, Gọi Trung tâm Chống độc Bạch Mai (bấm là gọi), Bản tin. Đường dẫn nhanh #/danh-ba."]],
 ["2.12.0","18/12/2026",["Danh bạ bệnh viện — số cấp cứu (mục Hồi sức): 115/113, Trung tâm Chống độc Bạch Mai, số cấp cứu và tổng đài 29 đơn vị tuyến trung ương và tỉnh; bấm số để gọi, lọc theo tên hoặc tỉnh (gõ không dấu). Mỗi số ghi link trang nguồn; tổng đài và hotline không được ghi là số cấp cứu. Danh bạ đang bổ sung dần."]],
 ["2.11.2","18/12/2026",["Chống độc đối chiếu Hướng dẫn chẩn đoán và xử trí ngộ độc của Bộ Y tế (QĐ 3610/QĐ-BYT 2015), có số trang và link PDF: pralidoxime (PAM) theo Bảng 6.2 và chỉnh theo atropine / cholinesterase; flumazenil tổng tối đa 2 mg; vitamin K1 theo INR, truyền ≤ 1 mg/phút; tiêu chuẩn thuốc giải và lọc máu methanol; liều than hoạt đa liều, silibinin, NAC, penicillin G trong ngộ độc nấm amatoxin; liều huyết thanh kháng nọc rắn hổ mang, cạp nia; paraquat theo Bộ Y tế (đối chiếu với bằng chứng quốc tế)."]],
 ["2.11.1","18/12/2026",["Văn phong chuyên ngành toàn app: hạ huyết áp (thống nhất thuật ngữ), rút / đặt / đặt lại ống nội khí quản, người cao tuổi, đại tiện, phù chi dưới, hoá chất bảo vệ thực vật, nuôi dưỡng qua ống thông dạ dày; bỏ cách xưng “bạn” và lối nói “đừng…”. Từ khoá tìm kiếm vẫn nhận cách gõ thường (tut huyet ap, rut ong…).","Giao diện hiện đại hơn: biểu tượng nét (SVG) thay emoji ở thanh dưới và thanh đầu, tab đang mở có nền dạng viên thuốc; thẻ công cụ nổi nhẹ khi rê chuột; số liệu kết quả thẳng cột; thanh lọc nhóm mờ dần ở mép phải để báo còn cuộn được."]],
@@ -1758,7 +1767,7 @@ function go(id){var h=id?"#/"+id:"#/";if(location.hash===h||(!id&&location.hash=
 function openTool(id){if($("homeView").style.display!=="none"){navFromHome=true;homeScroll=window.scrollY;}go(id);}
 function backHome(){if(navFromHome){navFromHome=false;history.back();}else go("");}
 /* Đường tắt dễ nhớ → id công cụ thật (Issue #1: #/sepsis trước đây về trang chủ) */
-var ROUTE_ALIAS={"tin-tuc":"feed","sepsis":"px_sepsis","sepsis-1h":"ck_sepsis","tenecteplase":"tnk","metalyse":"tnk","tieu-soi-huyet":"tnk","dot-quy":"px_stroke","stroke":"px_stroke","stemi":"px_acs","acs":"px_acs","ards":"px_ards","rut-ong":"enio","khang-sinh":"abx","truyen-thuoc":"vaso"};
+var ROUTE_ALIAS={"tin-tuc":"feed","danh-ba":"danhba","cap-cuu":"danhba","sepsis":"px_sepsis","sepsis-1h":"ck_sepsis","tenecteplase":"tnk","metalyse":"tnk","tieu-soi-huyet":"tnk","dot-quy":"px_stroke","stroke":"px_stroke","stemi":"px_acs","acs":"px_acs","ards":"px_ards","rut-ong":"enio","khang-sinh":"abx","truyen-thuoc":"vaso"};
 function route(){var m=(location.hash||"").match(/^#\/([\w-]+)/);var id=m&&m[1];if(id==="settings"){showSettings();return;}if(id==="fav"){go("");return;}if(id&&ROUTE_ALIAS[id]&&$("panel-"+ROUTE_ALIAS[id]))id=ROUTE_ALIAS[id];if(id&&$("panel-"+id)){showTool(id);return;}showHome();
  /* Đường dẫn không tồn tại: không im lặng về trang chủ mà đưa từ khoá vào ô tìm để thấy công cụ gần nhất */
  if(id){var si=$("searchInput");if(si){si.value=id.replace(/[-_]+/g," ");si.dispatchEvent(new Event("input"));}if(typeof toast==="function")toast("Không có trang #/"+id+" — đã tìm “"+id.replace(/[-_]+/g," ")+"”");}}

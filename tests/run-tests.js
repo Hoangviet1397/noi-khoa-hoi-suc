@@ -634,10 +634,10 @@ ok(/store\("nkhs_opengrp"\)/.test(html), "Trang chủ v2.7.6: nhớ nhóm mở t
 ok(/"nkhs_seen_ver","nkhs_opengrp"\]\.forEach/.test(html), "Xóa dữ liệu đã lưu phải xóa cả nkhs_opengrp");
 console.log("Hồi quy v2.7.6 Trang chủ: nhóm gấp lại");
 // Phiên bản v2.7.9
-ok(html.includes('APP_VERSION="2.12.0"'), "APP_VERSION phải là 2.12.0");
-ok(/\["2\.12\.0","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.12.0");
+ok(html.includes('APP_VERSION="2.12.1"'), "APP_VERSION phải là 2.12.1");
+ok(/\["2\.12\.1","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.12.1");
 ok(/\["2\.11\.0","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.11.0");
-ok(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8").includes('"version": "2.12.0"'), "package.json phải cùng phiên bản 2.12.0");
+ok(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8").includes('"version": "2.12.1"'), "package.json phải cùng phiên bản 2.12.1");
 ok(/\["2\.10\.0","15\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.10.0");
 // v2.8.0: 13 phác đồ ngộ độc mới
 ["px_metformin","px_benzo","px_corrosive","px_theo","px_lithium","px_valproate","px_bee","px_inh","px_glyphosate","px_ironlead","px_hydrocarbon","px_su","px_rare"].forEach(id => {
@@ -888,6 +888,9 @@ console.log("Hồi quy v2.7.0 wizard kháng sinh: đi hết 5 bước, sửa gi�
   ok(ctxD.dbTel("(84-28) 38554137").includes('href="tel:+842838554137"'), "Số dạng (84-28) chuyển sang +84");
   ok(ctxD.dbRender("gia lai").includes("Gia Lai") && !ctxD.dbRender("gia lai").includes("Bạch Mai"), "Lọc danh bạ theo tỉnh không dấu");
   ok(ctxD.dbRender("<img>").includes("&lt;img&gt;"), "Từ khoá lọc được thoát HTML");
+  ok(/id="dbBtn"[^>]*onclick="openTool\('danhba'\)"/.test(html), "Thanh đầu có nút 📞 mở Danh bạ");
+  ok(/id="quickRow"[\s\S]{0,600}openTool\('danhba'\)[\s\S]{0,400}href="tel:0869587705"[\s\S]{0,400}openTool\('feed'\)/.test(html), "Trang chủ có lối tắt Danh bạ, gọi Chống độc, Bản tin");
+  ok(html.includes('"danh-ba":"danhba"'), "Đường dẫn #/danh-ba");
   console.log("Danh bạ bệnh viện: " + D.length + " mục, đều có nguồn");
 }
 

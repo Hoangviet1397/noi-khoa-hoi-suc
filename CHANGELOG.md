@@ -4,6 +4,12 @@ Số phiên bản và nội dung này cũng hiển thị trong app (chân trang 
 Khi phát hành bản mới: sửa `APP_VERSION`, `APP_DATE` và thêm mục vào `CHANGELOG` ở đầu phần script trong `index.html`
 rồi cập nhật file này. (Lưu ý: từ v2.5.0 app đã bỏ chế độ offline — không còn service worker.)
 
+## v2.12.1 — 18/12/2026 — Lối tắt
+
+- Nút 📞 Danh bạ cấp cứu trên thanh đầu, mở được từ mọi màn hình.
+- Hàng lối tắt đầu trang chủ: Danh bạ cấp cứu, Gọi Trung tâm Chống độc Bạch Mai (bấm là gọi), Bản tin; ẩn khi đang tìm kiếm.
+- Đường dẫn nhanh `#/danh-ba`.
+
 ## v2.12.0 — 18/12/2026 — Danh bạ bệnh viện
 
 - Công cụ mới **Danh bạ bệnh viện — số cấp cứu** (181 công cụ): 115/113, Trung tâm Chống độc Bạch Mai (0869 587 705, đối chiếu bachmai.gov.vn), số cấp cứu và tổng đài của 29 đơn vị; bấm để gọi, lọc theo tên/tỉnh.

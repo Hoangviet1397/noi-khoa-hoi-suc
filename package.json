@@ -1,6 +1,6 @@
 {
   "name": "noi-khoa-hoi-suc",
-  "version": "2.12.0",
+  "version": "2.12.1",
   "private": true,
   "description": "Công cụ Nội khoa & Hồi sức — PWA một file (index.html) cho nhân viên y tế",
   "scripts": {
