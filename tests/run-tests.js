@@ -124,7 +124,11 @@ const feedDate = vm.runInContext("feedDate", ctx6), feedSorted = vm.runInContext
 console.log("Bản tin v2.6.0: " + FEED.length + " mục");
 // Bản tin 15/12/2026 (gộp vào v2.10.0): 5 bài, DOI kiểm chứng qua PubMed + doi.org
 ["10.1016/S0140-6736(26)02412-8","10.1093/ajrccm/aamag666","10.1093/ajrccm/aamag668","10.1001/jama.2026.23982","10.1093/ajrccm/aamag667"].forEach(d => ok(FEED.some(f => f.url === "https://doi.org/" + d), "Bản tin 15/12: thiếu bài DOI " + d));
-ok(FEED.length === 134, "Bản tin phải có 134 mục (129 + 5 bài 15/12), nhận: " + FEED.length);
+ok(FEED.length === 141, "Bản tin phải có 141 mục (129 + 9 bài Muse 15/12 + 3 bài AJRCCM), nhận: " + FEED.length);
+// Gộp với main (Muse, 15/12): 9 bài f177–f185 giữ nguyên mã; PEITHO-3 và NaCl lạnh không được trùng; 3 bài AJRCCM đổi mã f186–f188
+["10.1001/jama.2026.18471","10.1001/jama.2026.18146","10.1093/eurheartj/ehag918","10.1001/jama.2026.26764","10.1093/eurheartj/ehag957","10.1001/jama.2026.23967","10.1007/s00134-026-08655-4"].forEach(d => ok(FEED.some(f => f.url === "https://doi.org/" + d), "Bản tin Muse 15/12: thiếu bài DOI " + d));
+ok(FEED.filter(f => /PEITHO-3/.test(f.t)).length === 1, "PEITHO-3 chỉ được có 1 bài");
+["f186","f187","f188"].forEach(id => ok(FEED.some(f => f.id === id && /ajrccm/.test(f.url)), "Thiếu bài AJRCCM " + id));
 
 ok(FEED.length > 30, "Bản tin không còn giới hạn 30 mục (giữ toàn bộ bài đã khôi phục), nhận: " + FEED.length);
 ok(new Set(FEED.map(f => f.url)).size === FEED.length, "URL bài trong feed phải duy nhất (không trùng bài)");
