@@ -4,6 +4,13 @@ Số phiên bản và nội dung này cũng hiển thị trong app (chân trang 
 Khi phát hành bản mới: sửa `APP_VERSION`, `APP_DATE` và thêm mục vào `CHANGELOG` ở đầu phần script trong `index.html`
 rồi cập nhật file này. (Lưu ý: từ v2.5.0 app đã bỏ chế độ offline — không còn service worker.)
 
+## v2.11.2 — 18/12/2026 — Chống độc theo QĐ 3610/QĐ-BYT
+
+- Đối chiếu 7 phác đồ chống độc với *Hướng dẫn chẩn đoán và xử trí ngộ độc* (QĐ 3610/QĐ-BYT 2015), ghi số trang và link PDF kcb.vn.
+- Pralidoxime: trước đây ghi nhầm phác đồ WHO (30 mg/kg) là “theo Bộ Y tế”; nay dùng Bảng 6.2 (1 g / 10 phút, duy trì 0,5–1 g/giờ) và bảng chỉnh liều theo atropine / cholinesterase; phác đồ WHO giữ làm tham khảo.
+- Flumazenil (tổng tối đa 2 mg), vitamin K1 theo INR, methanol (chỉ định thuốc giải và lọc máu của BYT bên cạnh EXTRIP), amatoxin (than hoạt đa liều, silibinin, NAC, penicillin G), huyết thanh kháng nọc hổ mang / cạp nia, paraquat (BYT, ghi rõ điểm còn tranh cãi quốc tế).
+- Thêm kiểm thử hồi quy cho các liều trên.
+
 ## v2.11.1 — 18/12/2026 — Văn phong chuyên ngành, biểu tượng mới
 
 - Văn phong chuyên ngành toàn app: hạ huyết áp (thống nhất thuật ngữ), rút / đặt / đặt lại ống nội khí quản, người cao tuổi, đại tiện, phù chi dưới, hoá chất bảo vệ thực vật, nuôi dưỡng qua ống thông dạ dày; bỏ cách xưng “bạn” và lối nói “đừng…”. Từ khoá tìm kiếm vẫn nhận cách gõ thường (tut huyet ap, rut ong…).

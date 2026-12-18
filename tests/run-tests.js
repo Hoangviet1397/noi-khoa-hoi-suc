@@ -634,10 +634,10 @@ ok(/store\("nkhs_opengrp"\)/.test(html), "Trang chủ v2.7.6: nhớ nhóm mở t
 ok(/"nkhs_seen_ver","nkhs_opengrp"\]\.forEach/.test(html), "Xóa dữ liệu đã lưu phải xóa cả nkhs_opengrp");
 console.log("Hồi quy v2.7.6 Trang chủ: nhóm gấp lại");
 // Phiên bản v2.7.9
-ok(html.includes('APP_VERSION="2.11.1"'), "APP_VERSION phải là 2.11.1");
-ok(/\["2\.11\.1","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.11.1");
+ok(html.includes('APP_VERSION="2.11.2"'), "APP_VERSION phải là 2.11.2");
+ok(/\["2\.11\.2","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.11.2");
 ok(/\["2\.11\.0","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.11.0");
-ok(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8").includes('"version": "2.11.1"'), "package.json phải cùng phiên bản 2.11.1");
+ok(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8").includes('"version": "2.11.2"'), "package.json phải cùng phiên bản 2.11.2");
 ok(/\["2\.10\.0","15\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.10.0");
 // v2.8.0: 13 phác đồ ngộ độc mới
 ["px_metformin","px_benzo","px_corrosive","px_theo","px_lithium","px_valproate","px_bee","px_inh","px_glyphosate","px_ironlead","px_hydrocarbon","px_su","px_rare"].forEach(id => {
@@ -846,6 +846,26 @@ console.log("Hồi quy v2.7.0 wizard kháng sinh: đi hết 5 bước, sửa gi�
   ok(bare === 0, `"rút/đặt ống" phải ghi rõ "ống nội khí quản" (còn ${bare})`);
   ok(/kw:"[^"]*rut ong/.test(html), "Từ khoá tìm kiếm vẫn phải nhận cách gõ thường (rut ong)");
   console.log("Văn phong chuyên ngành: " + BAN.length + " cụm văn nói bị chặn");
+}
+
+// v2.11.2 — Liều chống độc đối chiếu QĐ 3610/QĐ-BYT 2015 (Hướng dẫn chẩn đoán và xử trí ngộ độc)
+{
+  const KCB = "kcb.vn/upload/2005611/20210723/d6b3c2e365022cb575807206d4f4be20Huong-dan-chan-doan-va-xu-tri-Ngo-doc.pdf";
+  const blk = id => { const i = html.lastIndexOf('{id:"' + id + '"'); if (i < 0) return ""; const j = html.indexOf('{id:"', i + 5); return html.slice(i, j < 0 ? i + 20000 : j); };
+  for (const id of ["px_op", "px_benzo", "px_phosphide", "px_methanol", "px_mushroom", "px_snake", "px_paraquat"]) {
+    ok(blk(id).includes(KCB), id + " phải dẫn link QĐ 3610 (kcb.vn)");
+  }
+  ok(!html.includes("theo phác đồ Bộ Y tế — 30 mg/kg"), "PAM 30 mg/kg là phác đồ WHO, không được ghi là Bộ Y tế");
+  ok(blk("px_op").includes("1 g trong 10 phút, duy trì 0,5–1 g/giờ"), "PAM ngộ độc nặng theo Bảng 6.2 BYT");
+  ok(blk("px_op").includes("pChE < 10% → 0,5 g/giờ"), "PAM chỉnh theo atropine/cholinesterase");
+  ok(blk("px_benzo").includes("tối đa 2 mg/24 giờ") && !blk("px_benzo").includes("tối đa 3 mg/giờ"), "Flumazenil theo BYT: tổng 2 mg");
+  ok(blk("px_phosphide").includes("≤ 1 mg/phút") && blk("px_phosphide").includes("20 mg mỗi 6–8 giờ"), "Vitamin K1 theo INR (BYT)");
+  ok(blk("px_methanol").includes("methanol máu > 50 mg/dL"), "Methanol: tiêu chuẩn lọc máu BYT");
+  ok(blk("px_mushroom").includes("Silibinin: 5 mg/kg") && blk("px_mushroom").includes("24 triệu đơn vị/ngày"), "Amatoxin: liều BYT");
+  ok(blk("px_snake").includes("5–10 lọ") && blk("px_snake").includes("tối đa 30 lọ"), "Huyết thanh kháng nọc hổ mang/cạp nia (BYT)");
+  ok(blk("px_paraquat").includes("SpO₂ < 80%") && blk("px_paraquat").includes("trước 8 giờ"), "Paraquat theo BYT");
+  ok(!/dexamethason/i.test(blk("px_paraquat")), "Paraquat: không thêm dexamethason (chưa kiểm chứng trong QĐ 3610)");
+  console.log("Chống độc: 7 phác đồ đối chiếu QĐ 3610/QĐ-BYT");
 }
 
 console.log(fail ? `\n❌ ${fail} lỗi, ${pass} đạt` : `\n✅ Tất cả ${pass} kiểm tra đều đạt`);
