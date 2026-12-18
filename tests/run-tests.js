@@ -179,7 +179,7 @@ ok(ctxL.onExtLinkClick(fakeClick({ closest: function () { return null; } })) ===
 ok(ctxL.onExtLinkClick(fakeClick(fakeAnchor(DAILYMED, true), { ctrlKey: true })) === false, "Bấm kèm phím bổ trợ (Ctrl/Cmd) thì để trình duyệt xử lý mặc định");
 ok(html.includes("dailymed/search.cfm?query=") && html.includes("&searchdb=all"), "URL link DailyMed không đổi (search.cfm?query=…&searchdb=all)");
 const extAnchors = [...html.matchAll(/<a[^>]*target="_blank"[^>]*>/g)];
-ok(extAnchors.length === 7, "Còn đủ 7 link ngoài target=_blank (DailyMed, Đọc bản gốc, nguồn guideline, GitHub, góp ý), nhận: " + extAnchors.length);
+ok(extAnchors.length === 8, "Còn đủ 8 link ngoài target=_blank (DailyMed, Đọc bản gốc, nguồn guideline, GitHub, góp ý, nguồn danh bạ), nhận: " + extAnchors.length);
 ok(extAnchors.every(m => m[0].includes('rel="noopener"')), "Mọi link ngoài target=_blank đều giữ rel=noopener");
 // v2.10.0: trong khung nhúng (bản xem trước artifact) không chặn link — để khung cha mở link target=_blank ra ngoài
 ctxL.window.self = {}; ctxL.window.top = {}; ctxL.location.href = ""; ctxL._opened = null;
@@ -446,7 +446,7 @@ ok(html.includes('#/px_acs'), "Sgarbossa: kết quả dương phải link tới 
 ["10.1056/NEJM199602223340801","10.1016/j.annemergmed.2012.07.119","10.1016/j.ahj.2015.09.005","10.1093/eurheartj/ehad191"].forEach(d => ok(html.includes(d), "Sgarbossa: thiếu DOI đã kiểm chứng " + d));
 const sgKw = (html.match(/\{id:"sgarbossa"[^}]*kw:"([^"]*)"/) || [])[1] || "";
 ok(/sgarbossa/.test(sgKw) && /lbbb/.test(sgKw) && /block nhanh trai/.test(sgKw), "Sgarbossa: từ khóa phải tìm được bằng 'Sgarbossa', 'LBBB', 'block nhánh trái', nhận: " + sgKw);
-ok(toolIds.size === 180, "Tổng công cụ đăng ký phải là 180 (177 cũ + VISAGE, ExPreS, Tenecteplase v2.10.0), nhận: " + toolIds.size);
+ok(toolIds.size === 181, "Tổng công cụ đăng ký phải là 181 (180 + Danh bạ bệnh viện v2.12.0), nhận: " + toolIds.size);
 ok((html.match(/cat:"phacdo"/g) || []).length === 60, "Số phác đồ phải là 60 (47 cũ + 13 phác đồ ngộ độc mới)");
 // Bảng điều khiển render được thật (chạy các helper chuỗi + gán P.sgarbossa trong vm)
 const ctxP = { P: {} };
@@ -634,10 +634,10 @@ ok(/store\("nkhs_opengrp"\)/.test(html), "Trang chủ v2.7.6: nhớ nhóm mở t
 ok(/"nkhs_seen_ver","nkhs_opengrp"\]\.forEach/.test(html), "Xóa dữ liệu đã lưu phải xóa cả nkhs_opengrp");
 console.log("Hồi quy v2.7.6 Trang chủ: nhóm gấp lại");
 // Phiên bản v2.7.9
-ok(html.includes('APP_VERSION="2.11.2"'), "APP_VERSION phải là 2.11.2");
-ok(/\["2\.11\.2","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.11.2");
+ok(html.includes('APP_VERSION="2.12.0"'), "APP_VERSION phải là 2.12.0");
+ok(/\["2\.12\.0","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.12.0");
 ok(/\["2\.11\.0","18\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.11.0");
-ok(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8").includes('"version": "2.11.2"'), "package.json phải cùng phiên bản 2.11.2");
+ok(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8").includes('"version": "2.12.0"'), "package.json phải cùng phiên bản 2.12.0");
 ok(/\["2\.10\.0","15\/12\/2026",\[/.test(html), "CHANGELOG trong app phải có mục 2.10.0");
 // v2.8.0: 13 phác đồ ngộ độc mới
 ["px_metformin","px_benzo","px_corrosive","px_theo","px_lithium","px_valproate","px_bee","px_inh","px_glyphosate","px_ironlead","px_hydrocarbon","px_su","px_rare"].forEach(id => {
@@ -866,6 +866,29 @@ console.log("Hồi quy v2.7.0 wizard kháng sinh: đi hết 5 bước, sửa gi�
   ok(blk("px_paraquat").includes("SpO₂ < 80%") && blk("px_paraquat").includes("trước 8 giờ"), "Paraquat theo BYT");
   ok(!/dexamethason/i.test(blk("px_paraquat")), "Paraquat: không thêm dexamethason (chưa kiểm chứng trong QĐ 3610)");
   console.log("Chống độc: 7 phác đồ đối chiếu QĐ 3610/QĐ-BYT");
+}
+
+// v2.12.0 — Danh bạ bệnh viện: mỗi số có nguồn, tel: hợp lệ, tổng đài không ghi là cấp cứu
+{
+  const i = html.indexOf('var DANHBA_DATE='), j = html.indexOf('P.danhba=head(');
+  ok(i > 0 && j > i, "Có dữ liệu DANHBA và panel danhba");
+  const ctxD = {}; vm.createContext(ctxD); vm.runInContext(html.slice(i, j).replace(/var DANHBA_DATE/, "DANHBA_DATE=0;var DANHBA_DATE"), ctxD);
+  const D = ctxD.DANHBA;
+  ok(Array.isArray(D) && D.length >= 25, "Danh bạ có ≥ 25 mục, nhận: " + (D && D.length));
+  for (const r of D) {
+    ok(/^https:\/\//.test(r[5]), "Mục " + r[1] + " phải có link nguồn https");
+    ok(r[3] || r[4], "Mục " + r[1] + " phải có ít nhất một số");
+    for (const m of ctxD.dbTel(r[3] + ";" + r[4]).matchAll(/href="tel:([^"]+)"/g)) ok(/^(\+84\d{9,10}|0\d{8,10}|1[89]00\d{4,6}|11[345])$/.test(m[1]), "Số gọi không hợp lệ: " + m[1]);
+  }
+  const find = n => D.find(r => r[1].includes(n)) || [];
+  ok(find("Chống độc")[4].replace(/\D/g, "") === "0869587705", "Trung tâm Chống độc Bạch Mai: 0869 587 705 (đã đối chiếu bachmai.gov.vn)");
+  ok(find("Trung tâm Cấp cứu A9")[3].replace(/\D/g, "") === "0869587707", "Cấp cứu A9 Bạch Mai: 086 958 7707");
+  ok(!find("Lào Cai")[3], "Lào Cai: số cấp cứu thiếu chữ số không được đưa vào");
+  ok(ctxD.dbTel("3868 6988 (máy lẻ 3432)").indexOf("href") < 0, "Số thiếu mã vùng không tạo link gọi");
+  ok(ctxD.dbTel("(84-28) 38554137").includes('href="tel:+842838554137"'), "Số dạng (84-28) chuyển sang +84");
+  ok(ctxD.dbRender("gia lai").includes("Gia Lai") && !ctxD.dbRender("gia lai").includes("Bạch Mai"), "Lọc danh bạ theo tỉnh không dấu");
+  ok(ctxD.dbRender("<img>").includes("&lt;img&gt;"), "Từ khoá lọc được thoát HTML");
+  console.log("Danh bạ bệnh viện: " + D.length + " mục, đều có nguồn");
 }
 
 console.log(fail ? `\n❌ ${fail} lỗi, ${pass} đạt` : `\n✅ Tất cả ${pass} kiểm tra đều đạt`);
